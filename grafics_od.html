@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestoria Polanyi</title>
+    <!-- Integració de Google Fonts: Inter + Lora -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+            --border: #cbd5e1;
+            --success: #15803d;
+            --success-bg: #dcfce7;
+            --error: #b91c1c;
+            --error-bg: #fee2e2;
+            --streak: #ea580c;
+            --streak-bg: #ffedd5;
+        }
+
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.45;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 12px;
+            box-sizing: border-box;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1140px;
+            max-height: 96vh;
+            background: var(--card);
+            border-radius: 16px;
+            padding: 20px 26px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.06);
+            border: 1px solid #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            box-sizing: border-box;
+            overflow-y: auto;
+        }
+
+        .stats-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding-bottom: 14px;
+            margin-bottom: 16px;
+            border-bottom: 1px solid #e2e8f0;
+            flex-shrink: 0;
+        }
+
+        .left-header-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .streak-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background-color: var(--streak-bg);
+            color: var(--streak);
+            padding: 7px 14px;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            border: 1px solid #fed7aa;
+            transition: transform 0.2s ease;
+        }
+
+        .streak-badge.pop {
+            transform: scale(1.08);
+        }
+
+        .next-btn {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 8px 18px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+            animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .next-btn:hover {
+            background-color: var(--primary-hover);
+        }
+
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.9); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        .general-stats {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.9rem;
+            color: #475569;
+            font-weight: 600;
+        }
+
+        .stat-pill {
+            background: #f1f5f9;
+            padding: 6px 12px;
+            border-radius: 8px;
+        }
+
+        .sound-toggle {
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 5px 10px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: background 0.15s;
+        }
+
+        .sound-toggle:hover {
+            background: #e2e8f0;
+        }
+
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 24px;
+            align-items: stretch;
+        }
+
+        @media (min-width: 820px) {
+            .main-layout {
+                grid-template-columns: 1.25fr 1fr;
+            }
+        }
+
+        /* --- ESTIL DE RETALL DE PREMSA PER A L'ENUNCIAT --- */
+        .press-clipping {
+            background-color: #fbf8f1;
+            background-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.02) 0%, transparent 100%);
+            border: 1px solid #dfd7c5;
+            border-top: 3px double #44403c;
+            border-bottom: 3px double #44403c;
+            padding: 12px 16px 14px 16px;
+            margin-bottom: 14px;
+            box-shadow: 2px 4px 10px rgba(0, 0, 0, 0.07);
+            position: relative;
+            transform: rotate(-0.35deg);
+            transition: transform 0.2s ease;
+        }
+
+        .press-clipping::before {
+            content: "";
+            position: absolute;
+            top: -6px;
+            left: 50%;
+            transform: translateX(-50%) rotate(1.5deg);
+            width: 68px;
+            height: 13px;
+            background-color: rgba(235, 226, 200, 0.78);
+            border-left: 1px dashed rgba(168, 162, 158, 0.5);
+            border-right: 1px dashed rgba(168, 162, 158, 0.5);
+            box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+        }
+
+        .press-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: 'Lora', 'Georgia', serif;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.09em;
+            color: #57534e;
+            border-bottom: 1px solid #d6cec0;
+            padding-bottom: 5px;
+            margin-bottom: 8px;
+        }
+
+        .question-title {
+            font-family: 'Lora', 'Georgia', serif;
+            font-weight: 700;
+            font-size: 1.08rem;
+            line-height: 1.4;
+            color: #1c1917;
+            margin: 0;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .option-btn {
+            font-family: 'Inter', sans-serif;
+            text-align: left;
+            background: #ffffff;
+            color: var(--text);
+            border: 2px solid var(--border);
+            padding: 9px 14px;
+            border-radius: 9px;
+            font-size: 0.92rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--primary);
+            background-color: #eff6ff;
+        }
+
+        .option-btn:disabled {
+            cursor: default;
+        }
+
+        .option-btn.correct-choice {
+            background-color: var(--success-bg);
+            border-color: var(--success);
+            color: var(--success);
+            font-weight: 600;
+        }
+
+        .option-btn.wrong-choice {
+            background-color: var(--error-bg);
+            border-color: var(--error);
+            color: var(--error);
+        }
+
+        .right-panel {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .initial-state-box {
+            padding: 14px;
+            border-radius: 12px;
+            background-color: #f8fafc;
+            border: 1px dashed #cbd5e1;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            animation: fadeIn 0.3s ease forwards;
+        }
+
+        .initial-state-label {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            text-align: center;
+        }
+
+        .feedback {
+            padding: 14px 16px;
+            border-radius: 12px;
+            font-size: 0.91rem;
+            animation: slideInRight 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideInRight {
+            0% {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .feedback.correct {
+            background-color: var(--success-bg);
+            color: var(--success);
+            border: 1px solid #86efac;
+        }
+
+        .feedback.incorrect {
+            background-color: var(--error-bg);
+            color: var(--error);
+            border: 1px solid #fca5a5;
+        }
+
+        .equilibri-box {
+            padding: 9px 12px;
+            background-color: #ffffff;
+            border-radius: 8px;
+            font-size: 0.89rem;
+            font-weight: 700;
+            color: #0f172a;
+            border-left: 4px solid var(--primary);
+            box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+        }
+
+        /* --- ESTIL D'IMATGE ENGANXADA AMB CINTA ADHESIVA --- */
+        .graphic-container {
+            position: relative;
+            margin-top: 4px;
+            padding: 6px;
+            border-radius: 3px;
+            border: 1px solid #dfd7c5;
+            background: #ffffff;
+            box-shadow: 2px 4px 10px rgba(0, 0, 0, 0.08);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transform: rotate(0.4deg);
+            overflow: visible;
+        }
+
+        .graphic-container::before {
+            content: "";
+            position: absolute;
+            top: -7px;
+            left: 50%;
+            transform: translateX(-50%) rotate(-1.6deg);
+            width: 72px;
+            height: 14px;
+            background-color: rgba(235, 226, 200, 0.8);
+            border-left: 1px dashed rgba(168, 162, 158, 0.55);
+            border-right: 1px dashed rgba(168, 162, 158, 0.55);
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.07);
+            z-index: 2;
+        }
+
+        .graphic-img {
+            width: 100%;
+            height: auto;
+            max-height: 205px;
+            object-fit: contain;
+            display: block;
+        }
+
+        .initial-state-box .graphic-img {
+            max-height: 280px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="stats-bar">
+        <div class="left-header-group">
+            <div class="streak-badge" id="streak-badge">
+                <span>🔥 Ratxa: <span id="streak-count">0</span></span>
+                <span style="font-weight: 400; font-size: 0.85rem; opacity: 0.85;">(Rècord: <span id="best-streak">0</span>)</span>
+            </div>
+            <button class="next-btn hidden" id="next-btn" onclick="seguentPregunta()">Següent enunciat →</button>
+        </div>
+
+        <div class="general-stats">
+            <div class="stat-pill">Encerts: <span id="total-hits">0</span> / <span id="total-answered">0</span></div>
+            <div class="stat-pill"><span id="accuracy-pct">0</span>%</div>
+            <button class="sound-toggle" id="sound-btn" onclick="alternarSo()" title="Activar/Silenciar so">🔊</button>
+        </div>
+    </div>
+
+    <div class="main-layout">
+        <!-- Columna Esquerra: Retall de premsa i Opcions -->
+        <div class="left-panel">
+            <article class="press-clipping">
+                <div class="press-header">
+                    <span>Llegeix el titular</span>
+                    <span id="press-edition">Edició del dia</span>
+                </div>
+                <div class="question-title" id="question-text"></div>
+            </article>
+            <div class="options" id="options-container"></div>
+        </div>
+
+        <!-- Columna Dreta: Equilibri Inicial / Feedback -->
+        <div class="right-panel">
+            <div class="initial-state-box" id="initial-state-box">
+                <div class="initial-state-label">Situació de partida: Equilibri inicial</div>
+                <div class="graphic-container">
+                    <img class="graphic-img" src="equilibri_inicial.jpg" alt="Gràfic de l'equilibri inicial del mercat">
+                </div>
+            </div>
+
+            <div class="feedback hidden" id="feedback-box"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Càrrega externa del banc de preguntes -->
+<script src="preguntes.js"></script>
+
+<script>
+    // --- SISTEMA D'ÀUDIO SINTETITZAT ---
+    let soActivat = true;
+    let audioCtx = null;
+
+    function obtenirAudioContext() {
+        if (!audioCtx) {
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            audioCtx = new AudioContext();
+        }
+        if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+        }
+        return audioCtx;
+    }
+
+    function alternarSo() {
+        soActivat = !soActivat;
+        document.getElementById('sound-btn').innerText = soActivat ? '🔊' : '🔇';
+    }
+
+    function reproduirSoVictoria() {
+        if (!soActivat) return;
+        const ctx = obtenirAudioContext();
+        const ara = ctx.currentTime;
+
+        const notes = [523.25, 659.25, 783.99, 1046.50];
+        notes.forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, ara + i * 0.075);
+
+            gain.gain.setValueAtTime(0.001, ara + i * 0.075);
+            gain.gain.exponentialRampToValueAtTime(0.22, ara + i * 0.075 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, ara + i * 0.075 + 0.25);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+
+            osc.start(ara + i * 0.075);
+            osc.stop(ara + i * 0.075 + 0.26);
+        });
+    }
+
+    function reproduirSoError() {
+        if (!soActivat) return;
+        const ctx = obtenirAudioContext();
+        const ara = ctx.currentTime;
+
+        const notes = [
+            { freq: 293.66, inici: 0.00, durada: 0.16, caiguda: 0 },
+            { freq: 277.18, inici: 0.17, durada: 0.16, caiguda: 0 },
+            { freq: 261.63, inici: 0.34, durada: 0.16, caiguda: 0 },
+            { freq: 246.94, inici: 0.51, durada: 0.55, caiguda: 45 }
+        ];
+
+        notes.forEach(nota => {
+            const osc1 = ctx.createOscillator();
+            const osc2 = ctx.createOscillator();
+            const gain = ctx.createGain();
+
+            osc1.type = 'sawtooth';
+            osc2.type = 'square';
+
+            osc1.frequency.setValueAtTime(nota.freq, ara + nota.inici);
+            osc2.frequency.setValueAtTime(nota.freq * 0.5, ara + nota.inici);
+
+            if (nota.caiguda > 0) {
+                osc1.frequency.linearRampToValueAtTime(nota.freq - nota.caiguda, ara + nota.inici + nota.durada);
+                osc2.frequency.linearRampToValueAtTime((nota.freq - nota.caiguda) * 0.5, ara + nota.inici + nota.durada);
+            }
+
+            gain.gain.setValueAtTime(0.001, ara + nota.inici);
+            gain.gain.exponentialRampToValueAtTime(0.28, ara + nota.inici + 0.02);
+            gain.gain.setValueAtTime(0.24, ara + nota.inici + nota.durada - 0.06);
+            gain.gain.exponentialRampToValueAtTime(0.001, ara + nota.inici + nota.durada);
+
+            osc1.connect(gain);
+            osc2.connect(gain);
+            gain.connect(ctx.destination);
+
+            osc1.start(ara + nota.inici);
+            osc2.start(ara + nota.inici);
+            osc1.stop(ara + nota.inici + nota.durada + 0.02);
+            osc2.stop(ara + nota.inici + nota.durada + 0.02);
+        });
+    }
+
+    // --- DADES FIXES I LÒGICA DEL TEST ---
+    const opcions = [
+        "Excés de demanda (no és un nou equilibri)",
+        "Excés d'oferta (no és un nou equilibri)",
+        "Desplaçament cap a l'esquerra de la corba de demanda",
+        "Desplaçament cap a la dreta de la corba de demanda",
+        "Desplaçament cap a l'esquerra de la corba d'oferta",
+        "Desplaçament cap a la dreta de la corba d'oferta"
+    ];
+
+    const efectesEquilibri = {
+        0: "No hi ha un nou punt d'equilibri (es genera un excés de demanda al preu actual).",
+        1: "No hi ha un nou punt d'equilibri (es genera un excés d'oferta al preu actual).",
+        2: "Nou equilibri: Baixa el preu d'equilibri i baixa la quantitat d'equilibri.",
+        3: "Nou equilibri: Puja el preu d'equilibri i puja la quantitat d'equilibri.",
+        4: "Nou equilibri: Puja el preu d'equilibri i baixa la quantitat d'equilibri.",
+        5: "Nou equilibri: Baixa el preu d'equilibri i puja la quantitat d'equilibri."
+    };
+
+    const imatgesEscenari = {
+        0: "exces_demanda.jpg",
+        1: "exces_oferta.jpg",
+        2: "demanda_esquerra.jpg",
+        3: "demanda_dreta.jpg",
+        4: "oferta_esquerra.jpg",
+        5: "oferta_dreta.jpg"
+    };
+
+    let cuaPreguntes = [];
+    let preguntaActual = null;
+    let respost = false;
+
+    let ratxaActual = 0;
+    let millorRatxa = 0;
+    let totalRespostes = 0;
+    let totalEncerts = 0;
+
+    function omplirIBarrejarCua() {
+        if (typeof bancPreguntes === 'undefined' || bancPreguntes.length === 0) {
+            alert("Error: No s'ha trobat l'arxiu 'preguntes.js' a la mateixa carpeta.");
+            return;
+        }
+        cuaPreguntes = [...bancPreguntes];
+        for (let i = cuaPreguntes.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [cuaPreguntes[i], cuaPreguntes[j]] = [cuaPreguntes[j], cuaPreguntes[i]];
+        }
+    }
+
+    function seguentPregunta() {
+        respost = false;
+
+        if (cuaPreguntes.length === 0) {
+            omplirIBarrejarCua();
+        }
+
+        preguntaActual = cuaPreguntes.pop();
+
+        document.getElementById('question-text').innerText = preguntaActual.text;
+        document.getElementById('press-edition').innerText = `Notícia #${totalRespostes + 1}`;
+        document.getElementById('initial-state-box').classList.remove('hidden');
+
+        const feedbackBox = document.getElementById('feedback-box');
+        feedbackBox.className = 'feedback hidden';
+        feedbackBox.innerHTML = '';
+
+        document.getElementById('next-btn').classList.add('hidden');
+
+        const optionsContainer = document.getElementById('options-container');
+        optionsContainer.innerHTML = '';
+
+        opcions.forEach((opcio, idx) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerHTML = `<span>${opcio}</span><span class="status-icon"></span>`;
+            btn.onclick = () => comprovarResposta(idx, btn);
+            optionsContainer.appendChild(btn);
+        });
+    }
+
+    function comprovarResposta(idxSeleccionat, botoClicat) {
+        if (respost) return;
+        respost = true;
+        totalRespostes++;
+
+        const totsElsBotons = document.querySelectorAll('.option-btn');
+        const feedbackBox = document.getElementById('feedback-box');
+        const streakBadge = document.getElementById('streak-badge');
+
+        totsElsBotons.forEach(b => b.disabled = true);
+        document.getElementById('initial-state-box').classList.add('hidden');
+
+        const textEquilibri = efectesEquilibri[preguntaActual.correcta];
+        const nomImatge = imatgesEscenari[preguntaActual.correcta];
+
+        const contingutFeedback = `
+            <div><strong>${idxSeleccionat === preguntaActual.correcta ? 'Correcte!' : 'Incorrecte.'}</strong> ${preguntaActual.explicacio}</div>
+            <div class="equilibri-box">${textEquilibri}</div>
+            <div class="graphic-container">
+                <img class="graphic-img" src="${nomImatge}" alt="Gràfic de l'escenari econòmic: ${opcions[preguntaActual.correcta]}">
+            </div>
+        `;
+
+        if (idxSeleccionat === preguntaActual.correcta) {
+            reproduirSoVictoria();
+            totalEncerts++;
+            ratxaActual++;
+            if (ratxaActual > millorRatxa) {
+                millorRatxa = ratxaActual;
+            }
+
+            streakBadge.classList.remove('pop');
+            void streakBadge.offsetWidth;
+            streakBadge.classList.add('pop');
+
+            botoClicat.classList.add('correct-choice');
+            botoClicat.querySelector('.status-icon').innerText = '✓';
+
+            feedbackBox.className = 'feedback correct';
+        } else {
+            reproduirSoError();
+            ratxaActual = 0;
+
+            botoClicat.classList.add('wrong-choice');
+            botoClicat.querySelector('.status-icon').innerText = '✗';
+
+            const botoCorrecte = totsElsBotons[preguntaActual.correcta];
+            botoCorrecte.classList.add('correct-choice');
+            botoCorrecte.querySelector('.status-icon').innerText = '✓';
+
+            feedbackBox.className = 'feedback incorrect';
+        }
+
+        feedbackBox.innerHTML = contingutFeedback;
+        feedbackBox.classList.remove('hidden');
+        document.getElementById('next-btn').classList.remove('hidden');
+
+        actualitzarMarcador();
+    }
+
+    function actualitzarMarcador() {
+        document.getElementById('streak-count').innerText = ratxaActual;
+        document.getElementById('best-streak').innerText = millorRatxa;
+        document.getElementById('total-hits').innerText = totalEncerts;
+        document.getElementById('total-answered').innerText = totalRespostes;
+
+        const percentatge = totalRespostes === 0 ? 0 : Math.round((totalEncerts / totalRespostes) * 100);
+        document.getElementById('accuracy-pct').innerText = percentatge;
+    }
+
+    seguentPregunta();
+</script>
+
+</body>
+</html>
