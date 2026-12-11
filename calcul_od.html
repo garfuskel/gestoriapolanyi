@@ -1,0 +1,1411 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestoria Polanyi</title>
+    <style>
+        /* Reset i Variables CSS pures */
+        :root {
+            --bg-body: #f8fafc;
+            --bg-card: #ffffff;
+            --bg-subtle: #f1f5f9;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --primary: #0284c7;
+            --primary-dark: #0369a1;
+            --primary-deep: #0c4a6e;
+            --primary-light: #e0f2fe;
+            --indigo: #4f46e5;
+            --indigo-dark: #4338ca;
+            --purple: #7e22ce;
+            --emerald: #059669;
+            --emerald-light: #d1fae5;
+            --rose: #e11d48;
+            --rose-light: #ffe4e6;
+            --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.5;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Capçalera */
+        header {
+            background-color: var(--primary-deep);
+            color: #ffffff;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 30;
+        }
+
+        .container {
+            max-width: 1360px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+            width: 100%;
+        }
+
+        .header-inner {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            padding: 0.9rem 0;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .brand-icon {
+            background-color: var(--primary);
+            padding: 0.6rem;
+            border-radius: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .brand h1 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+        }
+
+        .brand p {
+            font-size: 0.78rem;
+            color: #bae6fd;
+        }
+
+        /* Barra de progrés */
+        .progress-box {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background-color: rgba(7, 89, 133, 0.85);
+            padding: 0.5rem 1rem;
+            border-radius: 0.75rem;
+            border: 1px solid #0369a1;
+        }
+
+        .progress-text {
+            text-align: right;
+        }
+
+        .progress-label {
+            font-size: 0.68rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #bae6fd;
+            font-weight: 600;
+        }
+
+        .progress-value {
+            font-size: 0.88rem;
+            font-weight: 700;
+        }
+
+        .progress-track {
+            width: 96px;
+            height: 10px;
+            background-color: #082f49;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: #34d399;
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        /* Barra d'accions */
+        .toolbar {
+            background-color: var(--bg-card);
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+        }
+
+        .toolbar-inner {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            padding: 0.85rem 0;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            font-family: var(--font-sans);
+            font-weight: 600;
+            border-radius: 0.7rem;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            border: 1px solid transparent;
+            text-decoration: none;
+        }
+
+        .btn-generate {
+            background: linear-gradient(135deg, var(--indigo), #6366f1);
+            color: #ffffff;
+            padding: 0.65rem 1.25rem;
+            font-size: 0.92rem;
+            box-shadow: 0 2px 6px rgba(79, 70, 229, 0.3);
+        }
+
+        .btn-generate:hover {
+            background: linear-gradient(135deg, var(--indigo-dark), var(--indigo));
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background-color: var(--bg-subtle);
+            color: var(--text-main);
+            border-color: var(--border-color);
+            padding: 0.5rem 0.9rem;
+            font-size: 0.82rem;
+        }
+
+        .btn-secondary:hover {
+            background-color: #e2e8f0;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: #ffffff;
+            padding: 0.65rem 1.15rem;
+            font-size: 0.9rem;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+        }
+
+        .btn-purple {
+            background-color: var(--purple);
+            color: #ffffff;
+            padding: 0.65rem 1.15rem;
+            font-size: 0.9rem;
+        }
+
+        .btn-purple:hover {
+            background-color: #6b21a8;
+        }
+
+        .btn-outline {
+            background-color: #ffffff;
+            color: var(--text-muted);
+            border-color: #cbd5e1;
+            padding: 0.65rem 0.95rem;
+            font-size: 0.84rem;
+        }
+
+        .btn-outline:hover {
+            background-color: var(--bg-subtle);
+            color: var(--text-main);
+        }
+
+        /* Contingut principal */
+        main {
+            flex-grow: 1;
+            padding: 1.5rem 0 2.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.35rem;
+        }
+
+        /* Targetes */
+        .card {
+            background-color: var(--bg-card);
+            border-radius: 1rem;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+            overflow: hidden;
+        }
+
+        .card-header {
+            background-color: #f8fafc;
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+
+        .card-title-group {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex: 1;
+            min-width: 240px;
+        }
+
+        .step-badge {
+            width: 2rem;
+            height: 2rem;
+            border-radius: 0.5rem;
+            background-color: var(--primary-dark);
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .card-header h2, .card-header h3 {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.22rem 0.7rem;
+            border-radius: 999px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .badge-pending { background-color: #e2e8f0; color: #475569; }
+        .badge-ok { background-color: var(--emerald-light); color: #065f46; }
+        .badge-err { background-color: var(--rose-light); color: #9f1239; }
+
+        .card-body {
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        /* Enunciat */
+        .legend-pill {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            background-color: #ffffff;
+            padding: 0.45rem 0.85rem;
+            border-radius: 0.5rem;
+            border: 1px solid var(--border-color);
+        }
+
+        .functions-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.25rem;
+        }
+
+        @media (min-width: 760px) {
+            .functions-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .func-box {
+            padding: 1.2rem 1.4rem;
+            border-radius: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            min-width: 0;
+        }
+
+        .func-box > div:first-child {
+            min-width: 0;
+            overflow-x: auto;
+        }
+
+        .func-demand {
+            background-color: #eff6ff;
+            border: 1px solid #bfdbfe;
+        }
+
+        .func-supply {
+            background-color: #ecfdf5;
+            border: 1px solid #a7f3d0;
+        }
+
+        .func-label {
+            font-size: 0.74rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            display: block;
+            margin-bottom: 0.25rem;
+        }
+
+        .func-demand .func-label { color: #1d4ed8; }
+        .func-supply .func-label { color: #047857; }
+
+        .math-formula {
+            font-family: var(--font-mono);
+            font-size: 1.15rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .func-demand .math-formula { color: #172554; }
+        .func-supply .math-formula { color: #064e3b; }
+
+        .circle-icon {
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 0.92rem;
+            flex-shrink: 0;
+        }
+
+        .func-demand .circle-icon { background-color: #dbeafe; color: #1d4ed8; }
+        .func-supply .circle-icon { background-color: #d1fae5; color: #047857; }
+
+        /* Formularis i entrades */
+        .hint-box {
+            background-color: #f8fafc;
+            border: 1px solid var(--border-color);
+            border-radius: 0.75rem;
+            padding: 0.85rem 1rem;
+            font-size: 0.86rem;
+            color: #475569;
+        }
+
+        .hint-box.purple {
+            background-color: #faf5ff;
+            border-color: #e9d5ff;
+            color: #581c87;
+        }
+
+        .inputs-2col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .inputs-3col {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+        }
+
+        .analysis-panel {
+            background-color: #f8fafc;
+            border: 1px solid var(--border-color);
+            border-radius: 0.85rem;
+            padding: 1rem 1.15rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+        }
+
+        .analysis-panel-title {
+            font-size: 0.82rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--primary-deep);
+        }
+
+        @media (max-width: 720px) {
+            .inputs-2col, .inputs-3col {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        label.field-label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 0.35rem;
+        }
+
+        .input-wrap {
+            position: relative;
+        }
+
+        input[type="number"], select {
+            width: 100%;
+            padding: 0.65rem 0.85rem;
+            border-radius: 0.65rem;
+            border: 1px solid #cbd5e1;
+            font-family: var(--font-mono);
+            font-size: 0.98rem;
+            color: var(--text-main);
+            background-color: #ffffff;
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+
+        select {
+            font-family: var(--font-sans);
+            font-size: 0.88rem;
+        }
+
+        input[type="number"]:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+        }
+
+        input.input-ok, select.input-ok {
+            border-color: var(--emerald) !important;
+            background-color: #ecfdf5 !important;
+        }
+
+        input.input-err, select.input-err {
+            border-color: var(--rose) !important;
+            background-color: #fff1f2 !important;
+        }
+
+        .unit-tag {
+            position: absolute;
+            right: 0.85rem;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #94a3b8;
+            pointer-events: none;
+        }
+
+        .btn-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.65rem;
+            align-items: center;
+        }
+
+        /* Feedback i Solucions */
+        .feedback-box {
+            padding: 0.9rem 1.05rem;
+            border-radius: 0.75rem;
+            font-size: 0.88rem;
+            line-height: 1.5;
+        }
+
+        .feedback-ok {
+            background-color: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            color: #064e3b;
+        }
+
+        .feedback-err {
+            background-color: #fff1f2;
+            border: 1px solid #fecdd3;
+            color: #881337;
+        }
+
+        .solution-box {
+            background-color: #fffbeb;
+            border: 1px solid #fde68a;
+            border-radius: 0.75rem;
+            padding: 0.95rem 1.1rem;
+            font-size: 0.86rem;
+            color: #1e293b;
+        }
+
+        .solution-title {
+            font-weight: 700;
+            color: #92400e;
+            border-bottom: 1px solid #fde68a;
+            padding-bottom: 0.35rem;
+            margin-bottom: 0.55rem;
+        }
+
+        .solution-steps {
+            font-family: var(--font-mono);
+            font-size: 0.84rem;
+            line-height: 1.6;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Peu de pàgina */
+        footer {
+            background-color: #0f172a;
+            color: #94a3b8;
+            font-size: 0.78rem;
+            padding: 1.25rem 0;
+            margin-top: auto;
+        }
+
+        .footer-inner {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .mono { font-family: var(--font-mono); }
+        .text-primary { color: var(--primary-dark); }
+        .text-purple { color: var(--purple); }
+        .text-rose { color: var(--rose); }
+    </style>
+</head>
+<body>
+
+    <!-- Capçalera -->
+    <header>
+        <div class="container header-inner">
+            <div class="brand">
+                <div class="brand-icon">
+                    <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1>El model de l'oferta i la demanda</h1>
+                    <p>Generador d'exercicis</p>
+                </div>
+            </div>
+
+            <div class="progress-box">
+                <div class="progress-text">
+                    <div class="progress-label">Progrés actual</div>
+                    <div class="progress-value"><span id="score-count">0</span> / 3 apartats</div>
+                </div>
+                <div class="progress-track">
+                    <div id="score-bar" class="progress-fill"></div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Barra d'eines -->
+    <div class="toolbar">
+        <div class="container toolbar-inner">
+            <button id="btn-generate" class="btn btn-generate" onclick="generateRandomExercise()">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                </svg>
+                Genera un nou exercici
+            </button>
+
+            <div class="btn-row">
+                <button class="btn btn-secondary" onclick="resetCurrentExercise()">Reiniciar respostes</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contingut Principal -->
+    <main class="container">
+
+        <!-- ENUNCIAT -->
+        <section class="card">
+            <div class="card-header">
+                <div>
+                    <h2>Llegeix l'enunciat amb atenció</h2>
+                </div>
+                <div id="legend-variables" class="legend-pill">
+                    Variables: <strong>P</strong> = preu del bé · <strong>Y</strong> = renda · <strong>P<sub>b</sub></strong> = preu d'un altre bé
+                </div>
+            </div>
+            <div class="card-body">
+                <p>Consulta les funcions de demanda i d'oferta d'un determinat bé:</p>
+                <div class="functions-grid">
+                    <div class="func-box func-demand">
+                        <div>
+                            <span class="func-label">Funció de Demanda</span>
+                            <div id="display-qd" class="math-formula">Q<sub>demanda</sub> = ...</div>
+                        </div>
+                        <div class="circle-icon">D</div>
+                    </div>
+                    <div class="func-box func-supply">
+                        <div>
+                            <span class="func-label">Funció d'Oferta</span>
+                            <div id="display-qo" class="math-formula">Q<sub>oferta</sub> = ...</div>
+                        </div>
+                        <div class="circle-icon">O</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- APARTAT A -->
+        <section class="card">
+            <div class="card-header">
+                <div class="card-title-group">
+                    <span class="step-badge">a</span>
+                    <h3 id="title-a">Calcula la quantitat i el preu d'equilibri inicials.</h3>
+                </div>
+                <span id="status-a" class="badge badge-pending">Pendent</span>
+            </div>
+            <div class="card-body">
+                <div class="hint-box">
+                    Substitueix els valors inicials dels paràmetres exògens a les funcions, iguala <span class="mono">Q<sub>d</sub> = Q<sub>o</sub></span> per trobar <strong>P<sub>e</sub></strong> i substitueix per calcular <strong>Q<sub>e</sub></strong>.
+                </div>
+
+                <div class="inputs-2col">
+                    <div>
+                        <label class="field-label" for="input-pe1">Preu d'equilibri (P<sub>e</sub>)</label>
+                        <div class="input-wrap">
+                            <input type="number" step="any" id="input-pe1" placeholder="Ex: 50">
+                            <span class="unit-tag">€</span>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="field-label" for="input-qe1">Quantitat d'equilibri (Q<sub>e</sub>)</label>
+                        <div class="input-wrap">
+                            <input type="number" step="any" id="input-qe1" placeholder="Ex: 2500">
+                            <span class="unit-tag">unitats</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="btn-row">
+                    <button class="btn btn-primary" onclick="checkPartA()">Comprova resultats</button>
+                    <button id="btn-sol-a" class="btn btn-outline hidden" onclick="toggleSolution('sol-a')">Veure càlculs</button>
+                </div>
+
+                <div id="feedback-a" class="feedback-box hidden"></div>
+
+                <div id="sol-a" class="solution-box hidden">
+                    <div class="solution-title">Resolució pas a pas (Apartat a):</div>
+                    <div id="sol-a-content" class="solution-steps"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- APARTAT B -->
+        <section class="card">
+            <div class="card-header">
+                <div class="card-title-group">
+                    <span class="step-badge">b</span>
+                    <h3 id="title-b"><em>Ceteris paribus</em>, què passaria si es fixa un preu determinat?</h3>
+                </div>
+                <span id="status-b" class="badge badge-pending">Pendent</span>
+            </div>
+            <div class="card-body">
+                <div class="inputs-3col">
+                    <div>
+                        <label class="field-label" for="input-qd-fixed">Nova Q<sub>demanda</sub></label>
+                        <div class="input-wrap">
+                            <input type="number" step="any" id="input-qd-fixed" placeholder="Quantitat">
+                            <span class="unit-tag">unitats</span>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="field-label" for="input-qo-fixed">Nova Q<sub>oferta</sub></label>
+                        <div class="input-wrap">
+                            <input type="number" step="any" id="input-qo-fixed" placeholder="Quantitat">
+                            <span class="unit-tag">unitats</span>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="field-label" for="select-diseq">Situació del mercat</label>
+                        <select id="select-diseq">
+                            <option value="">-- Selecciona --</option>
+                            <option value="exces_demanda">Excés de demanda (escassetat)</option>
+                            <option value="exces_oferta">Excés d'oferta (excedent)</option>
+                            <option value="equilibri">Equilibri de mercat</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="btn-row">
+                    <button class="btn btn-primary" onclick="checkPartB()">Comprova resultats</button>
+                    <button id="btn-sol-b" class="btn btn-outline hidden" onclick="toggleSolution('sol-b')">Veure explicació model</button>
+                </div>
+
+                <div id="feedback-b" class="feedback-box hidden"></div>
+
+                <div id="sol-b" class="solution-box hidden">
+                    <div class="solution-title">Solució i explicació model (Apartat b):</div>
+                    <div id="sol-b-content" style="line-height: 1.55;"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- APARTAT C -->
+        <section class="card">
+            <div class="card-header">
+                <div class="card-title-group">
+                    <span class="step-badge">c</span>
+                    <h3 id="title-c">Calcula la nova quantitat i el nou preu d'equilibri després de la variació exògena.</h3>
+                </div>
+                <span id="status-c" class="badge badge-pending">Pendent</span>
+            </div>
+            <div class="card-body">
+                <div class="hint-box purple">
+                    Substitueix el nou valor del paràmetre que ha variat, obté la nova funció i iguala de nou <span class="mono">Q<sub>d</sub> = Q<sub>o</sub></span>. Després respon les tres qüestions d'anàlisi econòmica.
+                </div>
+
+                <div class="inputs-2col">
+                    <div>
+                        <label class="field-label" for="input-pe2">Nou Preu d'equilibri (P<sub>e</sub>')</label>
+                        <div class="input-wrap">
+                            <input type="number" step="any" id="input-pe2" placeholder="Nou Pe">
+                            <span class="unit-tag">€</span>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="field-label" for="input-qe2">Nova Quantitat d'equilibri (Q<sub>e</sub>')</label>
+                        <div class="input-wrap">
+                            <input type="number" step="any" id="input-qe2" placeholder="Nova Qe">
+                            <span class="unit-tag">unitats</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3 desplegables d'anàlisi econòmica -->
+                <div class="analysis-panel">
+                    <div class="analysis-panel-title">Anàlisi econòmica del canvi</div>
+                    <div class="inputs-3col">
+                        <div>
+                            <label class="field-label" for="select-c-supply">1. Què passa amb la corba d'oferta?</label>
+                            <select id="select-c-supply">
+                                <option value="">-- Selecciona --</option>
+                                <option value="no_shift">No es desplaça (moviment al llarg de la corba)</option>
+                                <option value="right">Es desplaça cap a la dreta (augmenta)</option>
+                                <option value="left">Es desplaça cap a l'esquerra (disminueix)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="field-label" for="select-c-demand">2. Què passa amb la corba de demanda?</label>
+                            <select id="select-c-demand">
+                                <option value="">-- Selecciona --</option>
+                                <option value="no_shift">No es desplaça (moviment al llarg de la corba)</option>
+                                <option value="right">Es desplaça cap a la dreta (augmenta)</option>
+                                <option value="left">Es desplaça cap a l'esquerra (disminueix)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="field-label" id="label-c-interp" for="select-c-interp">3. Interpretació econòmica</label>
+                            <select id="select-c-interp">
+                                <option value="">-- Selecciona --</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="btn-row">
+                    <button class="btn btn-purple" onclick="checkPartC()">Comprova resultats</button>
+                    <button id="btn-sol-c" class="btn btn-outline hidden" onclick="toggleSolution('sol-c')">Veure càlculs</button>
+                </div>
+
+                <div id="feedback-c" class="feedback-box hidden"></div>
+
+                <div id="sol-c" class="solution-box hidden">
+                    <div class="solution-title">Resolució pas a pas (Apartat c):</div>
+                    <div id="sol-c-content" class="solution-steps"></div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Peu de pàgina -->
+
+    <script>
+        let currentEx = null;
+        let solvedParts = { a: false, b: false, c: false };
+        let lastScenarioCategory = null;
+
+        function fmt(num) {
+            return Number.isInteger(num) ? num.toString() : Number(num.toFixed(2)).toString();
+        }
+
+        function formatSignedTerm(coef, variableHtml) {
+            if (coef === 0) return '';
+            const sign = coef > 0 ? ' + ' : ' - ';
+            const absVal = Math.abs(coef);
+            return `${sign}${absVal === 1 && variableHtml ? '' : fmt(absVal)}${variableHtml}`;
+        }
+
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function pick(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        /**
+         * GENERADOR ALEATORI EQUILIBRAT AMB VALIDACIÓ MATEMÀTICA ESTRICTA
+         * Garanteix mitjançant un bucle do-while i un escenari de reserva que TOTS els preus,
+         * quantitats, termes independents i paràmetres exògens siguin estrictament > 0 i exactes.
+         */
+        function isCleanNumber(n) {
+            return Number.isFinite(n) && Math.abs(Math.round(n * 100) - n * 100) < 1e-9;
+        }
+
+        function isValidScenario(math) {
+            if (!math) return false;
+
+            // 1. Preus i quantitats d'equilibri inicials i finals estrictament positius i nets
+            if (!(math.Pe1 > 0 && math.Qe1 > 0 && isCleanNumber(math.Pe1) && isCleanNumber(math.Qe1))) return false;
+            if (!(math.Pe2 > 0 && math.Qe2 > 0 && isCleanNumber(math.Pe2) && isCleanNumber(math.Qe2))) return false;
+            if (Math.abs(math.Pe1 - math.Pe2) < 1e-6) return false;
+
+            // 2. Termes independents positius (inclòs a0 de la funció de demanda inicial)
+            if (!(math.a0 > 0 && math.A1 > 0 && math.A2 > 0 && math.E1 >= 50 && math.E2 >= 50)) return false;
+
+            // 3. Preu fixat i quantitats en desequilibri >= 50 i diferents entre si
+            if (!(math.Pfixed > 0 && math.QdFixed >= 50 && math.QoFixed >= 50)) return false;
+            if (!(isCleanNumber(math.Pfixed) && isCleanNumber(math.QdFixed) && isCleanNumber(math.QoFixed))) return false;
+            if (Math.abs(math.QdFixed - math.QoFixed) < 10) return false;
+
+            // 4. Tots els paràmetres exògens actius estrictament > 0
+            if (math.c !== 0 && !(math.Y1 > 0 && math.Y2 > 0)) return false;
+            if (math.d !== 0 && !(math.Pb1 > 0 && math.Pb2 > 0)) return false;
+            if (math.type === 'SUPPLY_PC' && !(math.Pc1 > 0 && math.Pc2 > 0)) return false;
+            if (math.type === 'SUPPLY_T' && !(math.T1 > 0 && math.T2 > 0)) return false;
+
+            return true;
+        }
+
+        function getFallbackScenario() {
+            return computeExerciseMath({
+                type: 'DEMAND_PB',
+                a0: 1400,
+                b: 20,
+                c: 1,
+                d: 5,
+                e0: 500,
+                f: 30,
+                g: 0,
+                Y1: 1000,
+                Pb1: 60,
+                Y2: 1000,
+                Pb2: 120,
+                Pc1: 0,
+                Pc2: 0,
+                T1: 0,
+                T2: 0,
+                Pfixed: 35
+            });
+        }
+
+        function generateRandomExercise() {
+            let isSupplyShift;
+            if (lastScenarioCategory === 'DEMAND') {
+                isSupplyShift = true;
+            } else if (lastScenarioCategory === 'SUPPLY') {
+                isSupplyShift = false;
+            } else {
+                isSupplyShift = Math.random() < 0.5;
+            }
+            lastScenarioCategory = isSupplyShift ? 'SUPPLY' : 'DEMAND';
+
+            const slopePairs = [
+                { b: 10, f: 40 },
+                { b: 20, f: 30 },
+                { b: 15, f: 45 },
+                { b: 25, f: 75 },
+                { b: 40, f: 60 },
+                { b: 50, f: 150 },
+                { b: 100, f: 150 },
+                { b: 200, f: 300 }
+            ];
+
+            let validMath = null;
+            let attempts = 0;
+
+            do {
+                attempts++;
+                const { b, f } = pick(slopePairs);
+                const denom = b + f;
+
+                const Pe1Target = randInt(24, 70);
+                const E1Target = randInt(4, 14) * 100;
+                const A1Target = E1Target + denom * Pe1Target;
+
+                const deltaPe = pick([-16, -12, -10, -8, -6, 6, 8, 10, 12, 16]);
+                const netInterceptShift = deltaPe * denom;
+
+                let scenario = {};
+
+                if (!isSupplyShift) {
+                    const subType = Math.random() < 0.55 ? 'DEMAND_PB' : 'DEMAND_Y';
+                    const e0 = E1Target;
+
+                    if (subType === 'DEMAND_PB') {
+                        const isSubstitute = Math.random() < 0.5;
+                        const c = pick([1, 2]);
+                        const Yconst = pick([500, 800, 1000, 1200]);
+
+                        const possibleD = [2, 4, 5, 10, 20, 25, 50].filter(val => netInterceptShift % val === 0);
+                        const dAbs = possibleD.length > 0 ? pick(possibleD) : 5;
+                        const d = isSubstitute ? dAbs : -dAbs;
+
+                        const deltaPb = netInterceptShift / d;
+                        let Pb1 = pick([20, 30, 40, 50, 60, 80, 100]);
+                        if (Pb1 + deltaPb < 10) {
+                            Pb1 = Math.abs(deltaPb) + pick([20, 30, 40]);
+                        }
+                        const Pb2 = Pb1 + deltaPb;
+                        const a0 = A1Target - c * Yconst - d * Pb1;
+
+                        scenario = {
+                            type: 'DEMAND_PB',
+                            a0, b, c, d,
+                            e0, f, g: 0,
+                            Y1: Yconst, Pb1,
+                            Y2: Yconst, Pb2,
+                            Pc1: 0, Pc2: 0, T1: 0, T2: 0
+                        };
+                    } else {
+                        const isNormal = Math.random() < 0.65;
+                        const d = pick([-5, -2, 2, 5]);
+                        const PbConst = pick([20, 30, 40, 50, 60]);
+
+                        const possibleC = [1, 2, 4, 5].filter(val => netInterceptShift % val === 0);
+                        const cAbs = possibleC.length > 0 ? pick(possibleC) : 2;
+                        const c = isNormal ? cAbs : -cAbs;
+
+                        const deltaY = netInterceptShift / c;
+                        let Y1 = pick([500, 800, 1000, 1200, 1500]);
+                        if (Y1 + deltaY < 300) {
+                            Y1 = Math.abs(deltaY) + pick([400, 600, 800]);
+                        }
+                        const Y2 = Y1 + deltaY;
+                        const a0 = A1Target - c * Y1 - d * PbConst;
+
+                        scenario = {
+                            type: 'DEMAND_Y',
+                            a0, b, c, d,
+                            e0, f, g: 0,
+                            Y1, Pb1: PbConst,
+                            Y2, Pb2: PbConst,
+                            Pc1: 0, Pc2: 0, T1: 0, T2: 0
+                        };
+                    }
+                } else {
+                    const subType = Math.random() < 0.6 ? 'SUPPLY_PC' : 'SUPPLY_T';
+                    const hasFixedY = Math.random() < 0.5;
+                    const c = hasFixedY ? pick([1, 2]) : 0;
+                    const Yconst = hasFixedY ? pick([500, 800, 1000, 1200]) : 0;
+                    const a0 = A1Target - c * Yconst;
+
+                    const deltaE = -netInterceptShift;
+
+                    if (subType === 'SUPPLY_PC') {
+                        const possibleG = [5, 10, 20, 25, 40, 50, 100].filter(val => deltaE % val === 0);
+                        const g = possibleG.length > 0 ? pick(possibleG) : 10;
+
+                        const deltaPc = -deltaE / g;
+                        let Pc1 = pick([20, 30, 40, 50, 60, 80, 100]);
+                        if (Pc1 + deltaPc < 5) {
+                            Pc1 = Math.abs(deltaPc) + pick([15, 25, 40]);
+                        }
+                        const Pc2 = Pc1 + deltaPc;
+                        const e0 = E1Target + g * Pc1;
+
+                        scenario = {
+                            type: 'SUPPLY_PC',
+                            a0, b, c, d: 0,
+                            e0, f, g: -g,
+                            Y1: Yconst, Pb1: 0,
+                            Y2: Yconst, Pb2: 0,
+                            Pc1, Pc2, T1: 0, T2: 0
+                        };
+                    } else {
+                        const possibleG = [10, 20, 25, 50, 100].filter(val => deltaE % val === 0);
+                        const g = possibleG.length > 0 ? pick(possibleG) : 20;
+
+                        const deltaT = deltaE / g;
+                        let T1 = pick([10, 15, 20, 30, 40, 50]);
+                        if (T1 + deltaT < 2) {
+                            T1 = Math.abs(deltaT) + pick([10, 15, 20]);
+                        }
+                        const T2 = T1 + deltaT;
+                        let e0 = E1Target - g * T1;
+                        if (e0 < 200) {
+                            const shiftT = Math.ceil((200 - e0) / g);
+                            if (T1 - shiftT >= 1 && T2 - shiftT >= 1) {
+                                T1 -= shiftT;
+                                T2 -= shiftT;
+                                e0 = E1Target - g * T1;
+                            } else {
+                                e0 = 200;
+                            }
+                        }
+
+                        scenario = {
+                            type: 'SUPPLY_T',
+                            a0, b, c, d: 0,
+                            e0, f, g: g,
+                            Y1: Yconst, Pb1: 0,
+                            Y2: Yconst, Pb2: 0,
+                            Pc1: 0, Pc2: 0, T1, T2
+                        };
+                    }
+                }
+
+                // Rang segur de Pfixed on tant QdFixed >= 50 com QoFixed >= 50
+                const minPfixed = Math.max(2, Math.ceil((50 - E1Target) / f));
+                const maxPfixed = Math.floor((A1Target - 50) / b);
+
+                const validPrices = [];
+                for (let p = minPfixed; p <= maxPfixed; p++) {
+                    if (p !== Pe1Target && Math.abs(p - Pe1Target) >= 3 && Math.abs(p - Pe1Target) <= 18) {
+                        validPrices.push(p);
+                    }
+                }
+
+                scenario.Pfixed = validPrices.length > 0 ? pick(validPrices) : Math.max(2, Pe1Target - 4);
+
+                const candidateMath = computeExerciseMath(scenario);
+                if (isValidScenario(candidateMath)) {
+                    validMath = candidateMath;
+                }
+            } while (!validMath && attempts < 250);
+
+            initExercise(validMath || getFallbackScenario());
+        }
+
+        function computeExerciseMath(ex) {
+            const A1 = ex.a0 + ex.c * ex.Y1 + ex.d * ex.Pb1;
+            const E1 = ex.e0 + (ex.type === 'SUPPLY_PC' ? ex.g * ex.Pc1 : (ex.type === 'SUPPLY_T' ? ex.g * ex.T1 : 0));
+
+            const Pe1 = (A1 - E1) / (ex.b + ex.f);
+            const Qe1 = E1 + ex.f * Pe1;
+
+            const QdFixed = A1 - ex.b * ex.Pfixed;
+            const QoFixed = E1 + ex.f * ex.Pfixed;
+            const excessQty = Math.abs(QdFixed - QoFixed);
+            let diseqType = 'equilibri';
+            if (QdFixed > QoFixed + 1e-6) diseqType = 'exces_demanda';
+            else if (QoFixed > QdFixed + 1e-6) diseqType = 'exces_oferta';
+
+            const A2 = ex.a0 + ex.c * ex.Y2 + ex.d * ex.Pb2;
+            const E2 = ex.e0 + (ex.type === 'SUPPLY_PC' ? ex.g * ex.Pc2 : (ex.type === 'SUPPLY_T' ? ex.g * ex.T2 : 0));
+
+            const Pe2 = (A2 - E2) / (ex.b + ex.f);
+            const Qe2 = E2 + ex.f * Pe2;
+
+            const supplyShift = E2 > E1 + 1e-6 ? 'right' : (E2 < E1 - 1e-6 ? 'left' : 'no_shift');
+            const demandShift = A2 > A1 + 1e-6 ? 'right' : (A2 < A1 - 1e-6 ? 'left' : 'no_shift');
+
+            return {
+                ...ex,
+                A1, E1, Pe1, Qe1,
+                QdFixed, QoFixed, excessQty, diseqType,
+                A2, E2, Pe2, Qe2,
+                supplyShift, demandShift
+            };
+        }
+
+        function initExercise(computedEx) {
+            currentEx = computedEx;
+            const ex = currentEx;
+
+            let legendHtml = `Variables: <strong>P</strong> = preu del bé`;
+            if (ex.c !== 0) legendHtml += ` · <strong>Y</strong> = renda`;
+            if (ex.d !== 0) legendHtml += ` · <strong>P<sub>b</sub></strong> = preu d'un altre bé`;
+            if (ex.type === 'SUPPLY_PC') legendHtml += ` · <strong>P<sub>c</sub></strong> = preu dels factors productius`;
+            if (ex.type === 'SUPPLY_T') legendHtml += ` · <strong>T</strong> = índex tecnològic / subvenció`;
+            document.getElementById('legend-variables').innerHTML = legendHtml;
+
+            const qdStr = `Q<sub>demanda</sub> = ${fmt(ex.a0)} - ${fmt(ex.b)}P${formatSignedTerm(ex.c, 'Y')}${formatSignedTerm(ex.d, 'P<sub>b</sub>')}`;
+            let qoExtra = '';
+            if (ex.type === 'SUPPLY_PC') qoExtra = formatSignedTerm(ex.g, 'P<sub>c</sub>');
+            if (ex.type === 'SUPPLY_T') qoExtra = formatSignedTerm(ex.g, 'T');
+            const qoStr = `Q<sub>oferta</sub> = ${fmt(ex.e0)} + ${fmt(ex.f)}P${qoExtra}`;
+
+            document.getElementById('display-qd').innerHTML = qdStr;
+            document.getElementById('display-qo').innerHTML = qoStr;
+
+            // Títol Apartat A
+            let condA = [];
+            if (ex.c !== 0) condA.push(`<span class="text-primary mono">Y = ${fmt(ex.Y1)} €</span>`);
+            if (ex.d !== 0) condA.push(`<span class="text-primary mono">P<sub>b</sub> = ${fmt(ex.Pb1)} €</span>`);
+            if (ex.type === 'SUPPLY_PC') condA.push(`<span class="text-primary mono">P<sub>c</sub> = ${fmt(ex.Pc1)} €</span>`);
+            if (ex.type === 'SUPPLY_T') condA.push(`<span class="text-primary mono">T = ${fmt(ex.T1)}</span>`);
+
+            document.getElementById('title-a').innerHTML = `Calcula la quantitat i el preu d'equilibri inicials si ${condA.join(' i ')}.`;
+
+            // Títol Apartat B
+            document.getElementById('title-b').innerHTML = `<em>Ceteris paribus</em>, què passaria si es fixa un preu de <span class="text-rose mono">${fmt(ex.Pfixed)} €</span>? Calcula les noves quantitats d'oferta i demanda i indica la situació del mercat.`;
+
+            // Títol Apartat C
+            let condC = [];
+            if (ex.c !== 0) condC.push(`<span class="mono">Y = ${fmt(ex.Y2)} €</span>`);
+            if (ex.d !== 0) condC.push(`<span class="text-purple mono">P<sub>b</sub> = ${fmt(ex.Pb2)} €</span>`);
+            if (ex.type === 'SUPPLY_PC') condC.push(`<span class="text-purple mono">P<sub>c</sub> = ${fmt(ex.Pc2)} €</span>`);
+            if (ex.type === 'SUPPLY_T') condC.push(`<span class="text-purple mono">T = ${fmt(ex.T2)}</span>`);
+
+            document.getElementById('title-c').innerHTML = `A partir dels resultats de l'apartat <strong>a</strong>, calcula la quantitat i el preu d'equilibri si ${condC.join(' i ')} i analitza l'efecte sobre el mercat.`;
+
+            setupPartCDynamicDropdown(ex);
+            buildStepByStepSolutions(ex);
+            resetCurrentExercise();
+        }
+
+        function setupPartCDynamicDropdown(ex) {
+            const labelInterp = document.getElementById('label-c-interp');
+            const selectInterp = document.getElementById('select-c-interp');
+
+            if (ex.type === 'DEMAND_PB') {
+                labelInterp.innerHTML = `3. Tipus de bé respecte a P<sub>b</sub>:`;
+                selectInterp.innerHTML = `
+                    <option value="">-- Selecciona --</option>
+                    <option value="substitutiu">Bé substitutiu (relació directa)</option>
+                    <option value="complementari">Bé complementari (relació inversa)</option>
+                `;
+            } else if (ex.type === 'DEMAND_Y') {
+                labelInterp.innerHTML = `3. Tipus de bé respecte a la renda (Y):`;
+                selectInterp.innerHTML = `
+                    <option value="">-- Selecciona --</option>
+                    <option value="normal">Bé normal (relació directa amb Y)</option>
+                    <option value="inferior">Bé inferior (relació inversa amb Y)</option>
+                `;
+            } else if (ex.type === 'SUPPLY_PC') {
+                labelInterp.innerHTML = `3. Efecte del cost dels factors (P<sub>c</sub>):`;
+                selectInterp.innerHTML = `
+                    <option value="">-- Selecciona --</option>
+                    <option value="cost_up">Augmenten els costos de producció (menys oferta)</option>
+                    <option value="cost_down">Disminueixen els costos de producció (més oferta)</option>
+                `;
+            } else if (ex.type === 'SUPPLY_T') {
+                labelInterp.innerHTML = `3. Efecte de la tecnologia / subvenció (T):`;
+                selectInterp.innerHTML = `
+                    <option value="">-- Selecciona --</option>
+                    <option value="tech_up">Millora l'eficiència / redueix costos (més oferta)</option>
+                    <option value="tech_down">Empitjora l'eficiència / menys suport (menys oferta)</option>
+                `;
+            }
+        }
+
+        function getExpectedInterpValue(ex) {
+            if (ex.type === 'DEMAND_PB') return ex.d > 0 ? 'substitutiu' : 'complementari';
+            if (ex.type === 'DEMAND_Y') return ex.c > 0 ? 'normal' : 'inferior';
+            if (ex.type === 'SUPPLY_PC') return ex.Pc2 > ex.Pc1 ? 'cost_up' : 'cost_down';
+            if (ex.type === 'SUPPLY_T') return ex.T2 > ex.T1 ? 'tech_up' : 'tech_down';
+            return '';
+        }
+
+        function buildStepByStepSolutions(ex) {
+            document.getElementById('sol-a-content').innerHTML = `
+                <p>1. Substituïm els valors inicials a les funcions:</p>
+                <p style="padding-left:0.75rem; color:#1d4ed8;">Q<sub>d</sub> = ${fmt(ex.A1)} - ${fmt(ex.b)}P</p>
+                <p style="padding-left:0.75rem; color:#047857;">Q<sub>o</sub> = ${fmt(ex.E1)} + ${fmt(ex.f)}P</p>
+                <p>2. Igualem oferta i demanda (Q<sub>d</sub> = Q<sub>o</sub>):</p>
+                <p style="padding-left:0.75rem;">${fmt(ex.A1)} - ${fmt(ex.b)}P = ${fmt(ex.E1)} + ${fmt(ex.f)}P</p>
+                <p style="padding-left:0.75rem;">${fmt(ex.A1 - ex.E1)} = ${fmt(ex.b + ex.f)}P &rArr; <strong>P<sub>e</sub> = ${fmt(ex.Pe1)} €</strong></p>
+                <p>3. Substituïm P<sub>e</sub> per obtenir la quantitat d'equilibri:</p>
+                <p style="padding-left:0.75rem;">Q<sub>e</sub> = ${fmt(ex.E1)} + ${fmt(ex.f)} · (${fmt(ex.Pe1)}) = <strong>${fmt(ex.Qe1)} unitats</strong></p>
+            `;
+
+            const explB = ex.diseqType === 'exces_demanda'
+                ? `Com que el preu fixat (${fmt(ex.Pfixed)} €) és <strong>inferior</strong> al preu d'equilibri (${fmt(ex.Pe1)} €), la quantitat demandada (${fmt(ex.QdFixed)}) supera l'oferta (${fmt(ex.QoFixed)}). Es produeix un <strong>excés de demanda (escassetat) de ${fmt(ex.excessQty)} unitats</strong>, cosa que pressionaria el preu a l'alça.`
+                : `Com que el preu fixat (${fmt(ex.Pfixed)} €) és <strong>superior</strong> al preu d'equilibri (${fmt(ex.Pe1)} €), les empreses ofereixen més unitats (${fmt(ex.QoFixed)}) de les que els consumidors volen comprar (${fmt(ex.QdFixed)}). Es produeix un <strong>excés d'oferta (excedent) de ${fmt(ex.excessQty)} unitats</strong>, cosa que pressionaria el preu a la baixa.`;
+
+            document.getElementById('sol-b-content').innerHTML = `
+                <p class="mono">• Q<sub>d</sub>(${fmt(ex.Pfixed)}) = ${fmt(ex.A1)} - ${fmt(ex.b)} · (${fmt(ex.Pfixed)}) = <strong>${fmt(ex.QdFixed)} unitats</strong></p>
+                <p class="mono">• Q<sub>o</sub>(${fmt(ex.Pfixed)}) = ${fmt(ex.E1)} + ${fmt(ex.f)} · (${fmt(ex.Pfixed)}) = <strong>${fmt(ex.QoFixed)} unitats</strong></p>
+                <p style="margin-top:0.4rem;">${explB}</p>
+            `;
+
+            const newCurveText = ex.type.startsWith('DEMAND')
+                ? `<p>1. Nova funció de demanda:</p><p style="padding-left:0.75rem; color:#7e22ce;">Q<sub>d</sub>' = ${fmt(ex.A2)} - ${fmt(ex.b)}P (amb Q<sub>o</sub> = ${fmt(ex.E2)} + ${fmt(ex.f)}P)</p>`
+                : `<p>1. Nova funció d'oferta:</p><p style="padding-left:0.75rem; color:#7e22ce;">Q<sub>o</sub>' = ${fmt(ex.E2)} + ${fmt(ex.f)}P (amb Q<sub>d</sub> = ${fmt(ex.A2)} - ${fmt(ex.b)}P)</p>`;
+
+            document.getElementById('sol-c-content').innerHTML = `
+                ${newCurveText}
+                <p>2. Nou equilibri (Q<sub>d</sub> = Q<sub>o</sub>):</p>
+                <p style="padding-left:0.75rem;">${fmt(ex.A2)} - ${fmt(ex.b)}P = ${fmt(ex.E2)} + ${fmt(ex.f)}P</p>
+                <p style="padding-left:0.75rem;">${fmt(ex.A2 - ex.E2)} = ${fmt(ex.b + ex.f)}P &rArr; <strong>P<sub>e</sub>' = ${fmt(ex.Pe2)} €</strong></p>
+                <p>3. Nova quantitat d'equilibri:</p>
+                <p style="padding-left:0.75rem;">Q<sub>e</sub>' = ${fmt(ex.E2)} + ${fmt(ex.f)} · (${fmt(ex.Pe2)}) = <strong>${fmt(ex.Qe2)} unitats</strong></p>
+            `;
+        }
+
+        function resetCurrentExercise() {
+            solvedParts = { a: false, b: false, c: false };
+            updateScoreUI();
+
+            ['input-pe1', 'input-qe1', 'input-qd-fixed', 'input-qo-fixed', 'input-pe2', 'input-qe2'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.value = '';
+                    el.classList.remove('input-ok', 'input-err');
+                }
+            });
+
+            ['select-diseq', 'select-c-supply', 'select-c-demand', 'select-c-interp'].forEach(id => {
+                const sel = document.getElementById(id);
+                if (sel) {
+                    sel.value = '';
+                    sel.classList.remove('input-ok', 'input-err');
+                }
+            });
+
+            ['a', 'b', 'c'].forEach(part => {
+                const fb = document.getElementById(`feedback-${part}`);
+                if (fb) fb.classList.add('hidden');
+                const st = document.getElementById(`status-${part}`);
+                if (st) {
+                    st.textContent = 'Pendent';
+                    st.className = 'badge badge-pending';
+                }
+            });
+
+            ['sol-a', 'sol-b', 'sol-c', 'btn-sol-a', 'btn-sol-b', 'btn-sol-c'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.add('hidden');
+            });
+        }
+
+        function toggleSolution(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.toggle('hidden');
+        }
+
+        function isClose(val, target, tol = 0.05) {
+            if (isNaN(val)) return false;
+            return Math.abs(val - target) <= tol;
+        }
+
+        function markField(id, isOk) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.remove('input-ok', 'input-err');
+            el.classList.add(isOk ? 'input-ok' : 'input-err');
+        }
+
+        function setPartStatus(part, isCorrect, messageHtml) {
+            const fb = document.getElementById(`feedback-${part}`);
+            const st = document.getElementById(`status-${part}`);
+            fb.classList.remove('hidden');
+
+            if (isCorrect) {
+                solvedParts[part] = true;
+                fb.className = 'feedback-box feedback-ok';
+                fb.innerHTML = `<strong>✓ Correcte:</strong> ${messageHtml}`;
+                st.textContent = 'Correcte';
+                st.className = 'badge badge-ok';
+            } else {
+                solvedParts[part] = false;
+                fb.className = 'feedback-box feedback-err';
+                fb.innerHTML = `<strong>✕ Revisa-ho:</strong> ${messageHtml}`;
+                st.textContent = 'Revisa-ho';
+                st.className = 'badge badge-err';
+            }
+            updateScoreUI();
+        }
+
+        function updateScoreUI() {
+            const count = Object.values(solvedParts).filter(Boolean).length;
+            document.getElementById('score-count').textContent = count;
+            document.getElementById('score-bar').style.width = `${(count / 3) * 100}%`;
+        }
+
+        // --- COMPROVACIONS ---
+
+        function checkPartA() {
+            const pe = parseFloat(document.getElementById('input-pe1').value);
+            const qe = parseFloat(document.getElementById('input-qe1').value);
+            const okP = isClose(pe, currentEx.Pe1);
+            const okQ = isClose(qe, currentEx.Qe1);
+
+            markField('input-pe1', okP);
+            markField('input-qe1', okQ);
+
+            document.getElementById('btn-sol-a').classList.remove('hidden');
+
+            if (okP && okQ) {
+                setPartStatus('a', true, `El preu d'equilibri és <strong>${fmt(currentEx.Pe1)} €</strong> i la quantitat d'equilibri és <strong>${fmt(currentEx.Qe1)} unitats</strong>.`);
+            } else {
+                setPartStatus('a', false, `Iguala Q<sub>d</sub> = ${fmt(currentEx.A1)} - ${fmt(currentEx.b)}P amb Q<sub>o</sub> = ${fmt(currentEx.E1)} + ${fmt(currentEx.f)}P per trobar P<sub>e</sub> i substitueix per calcular Q<sub>e</sub>.`);
+            }
+        }
+
+        function checkPartB() {
+            const qd = parseFloat(document.getElementById('input-qd-fixed').value);
+            const qo = parseFloat(document.getElementById('input-qo-fixed').value);
+            const diseq = document.getElementById('select-diseq').value;
+
+            const okQd = isClose(qd, currentEx.QdFixed);
+            const okQo = isClose(qo, currentEx.QoFixed);
+            const okType = diseq === currentEx.diseqType;
+
+            markField('input-qd-fixed', okQd);
+            markField('input-qo-fixed', okQo);
+            markField('select-diseq', okType);
+
+            document.getElementById('btn-sol-b').classList.remove('hidden');
+
+            if (okQd && okQo && okType) {
+                const label = currentEx.diseqType === 'exces_demanda' ? 'excés de demanda (escassetat)' : 'excés d\'oferta (excedent)';
+                setPartStatus('b', true, `A P = ${fmt(currentEx.Pfixed)} €, Q<sub>d</sub> = ${fmt(currentEx.QdFixed)} unitats i Q<sub>o</sub> = ${fmt(currentEx.QoFixed)} unitats, generant un <strong>${label}</strong>.`);
+            } else {
+                setPartStatus('b', false, `Substitueix P = ${fmt(currentEx.Pfixed)} € a ambdues funcions i selecciona si hi ha excés de demanda (Q<sub>d</sub> > Q<sub>o</sub>) o excés d'oferta (Q<sub>o</sub> > Q<sub>d</sub>).`);
+            }
+        }
+
+        function checkPartC() {
+            const pe2 = parseFloat(document.getElementById('input-pe2').value);
+            const qe2 = parseFloat(document.getElementById('input-qe2').value);
+            const selSupply = document.getElementById('select-c-supply').value;
+            const selDemand = document.getElementById('select-c-demand').value;
+            const selInterp = document.getElementById('select-c-interp').value;
+
+            const okP = isClose(pe2, currentEx.Pe2);
+            const okQ = isClose(qe2, currentEx.Qe2);
+            const okSupply = selSupply === currentEx.supplyShift;
+            const okDemand = selDemand === currentEx.demandShift;
+            const okInterp = selInterp === getExpectedInterpValue(currentEx);
+
+            markField('input-pe2', okP);
+            markField('input-qe2', okQ);
+            markField('select-c-supply', okSupply);
+            markField('select-c-demand', okDemand);
+            markField('select-c-interp', okInterp);
+
+            document.getElementById('btn-sol-c').classList.remove('hidden');
+
+            if (okP && okQ && okSupply && okDemand && okInterp) {
+                setPartStatus('c', true, `Tant els càlculs (<strong>P<sub>e</sub>' = ${fmt(currentEx.Pe2)} €</strong>, <strong>Q<sub>e</sub>' = ${fmt(currentEx.Qe2)} unitats</strong>) com l'anàlisi de les corbes i la interpretació econòmica són correctes.`);
+            } else {
+                let errors = [];
+                if (!okP || !okQ) errors.push('els càlculs del nou equilibri');
+                if (!okSupply) errors.push('el desplaçament de la corba d\'oferta');
+                if (!okDemand) errors.push('el desplaçament de la corba de demanda');
+                if (!okInterp) errors.push('la interpretació econòmica del paràmetre');
+                setPartStatus('c', false, `Revisa els següents punts marcats en vermell: <strong>${errors.join(', ')}</strong>.`);
+            }
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', generateRandomExercise);
+        } else {
+            generateRandomExercise();
+        }
+    </script>
+</body>
+</html>
