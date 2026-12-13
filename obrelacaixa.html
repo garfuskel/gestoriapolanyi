@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>OBRE LA CAIXA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Special+Elite&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f4f4f5;
+      --card: #ffffff;
+      --ink: #111827;
+      --ink-soft: #3f3f46;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --border: #111827;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Courier Prime', monospace;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100dvh;
+      overflow: hidden; /* Evita scroll global */
+      background-color: var(--bg);
+      background-image: radial-gradient(#d4d4d8 1px, transparent 1px);
+      background-size: 18px 18px;
+      color: var(--ink);
+    }
+
+    /* Contenidor mestre ajustat exactament a l'alçada de pantalla */
+    .app-shell {
+      height: 100dvh;
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Capçalera compacta */
+    header {
+      flex-shrink: 0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: var(--card);
+      padding: 8px 14px;
+      border: 2px solid var(--border);
+      box-shadow: 4px 4px 0px var(--border);
+    }
+
+    .brand { display: flex; align-items: center; gap: 8px; }
+    .brand h1 {
+      margin: 0;
+      font-family: 'Special Elite', cursive;
+      font-size: clamp(1.1rem, 2.5vw, 1.45rem);
+      color: var(--ink);
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .stats { display: flex; gap: 6px; align-items: center; font-weight: 700; flex-wrap: wrap; }
+    .stat-badge {
+      background: var(--bg);
+      padding: 4px 8px;
+      border: 1.5px solid var(--border);
+      font-size: clamp(0.75rem, 1.8vw, 0.85rem);
+      color: var(--ink);
+      white-space: nowrap;
+    }
+    .stat-badge span { text-decoration: underline; }
+    .stat-badge.timer span { font-variant-numeric: tabular-nums; text-decoration: none; }
+
+    /* Barra de progrés dels 10 panys */
+    .locks-wrapper {
+      flex-shrink: 0;
+      background: var(--card);
+      border: 2px solid var(--border);
+      box-shadow: 4px 4px 0px var(--border);
+      padding: 8px 12px;
+    }
+    .locks-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: clamp(0.75rem, 1.8vw, 0.88rem);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+    .locks-bar {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 4px;
+    }
+    .lock {
+      height: 26px;
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      transition: transform 0.15s ease;
+    }
+    .lock.active {
+      background: #fef08a;
+      transform: translateY(-2px);
+      box-shadow: 2px 2px 0px var(--border);
+    }
+    .lock.unlocked {
+      background: var(--success-bg);
+      border-color: var(--success);
+    }
+    .lock.failed {
+      background: var(--danger-bg);
+      border-color: var(--danger);
+    }
+
+    /* Contenidor central flexible (ocupa l'espai restant sense desbordar) */
+    main {
+      flex: 1;
+      min-height: 0; /* Clau per evitar desbordament en flexbox */
+      background: var(--card);
+      padding: clamp(12px, 2.5vw, 22px);
+      border: 2px solid var(--border);
+      box-shadow: 5px 5px 0px var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .question-scroll-area {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto; /* Només fa scroll intern si un enunciat és gegant en un mòbil molt petit */
+      padding-right: 4px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .recovery-banner {
+      display: none;
+      background: var(--danger-bg);
+      border: 1.5px solid var(--danger);
+      color: var(--danger);
+      padding: 4px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      text-align: center;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .question-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      border-bottom: 1.5px dashed #a1a1aa;
+      padding-bottom: 6px;
+      flex-shrink: 0;
+    }
+    .type-tag {
+      background: var(--ink);
+      color: #ffffff;
+      padding: 3px 9px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .hint-box {
+      display: none;
+      background: #fef9c3;
+      border: 1.5px solid var(--border);
+      border-left: 5px solid var(--border);
+      padding: 6px 10px;
+      margin-bottom: 10px;
+      color: var(--ink);
+      font-size: 0.82rem;
+      flex-shrink: 0;
+    }
+
+    h2.prompt {
+      font-size: clamp(0.98rem, 2.2vw, 1.15rem);
+      line-height: 1.4;
+      margin: 0 0 14px 0;
+      color: var(--ink);
+    }
+
+    /* Estils Tipus Test */
+    .options-grid { display: flex; flex-direction: column; gap: 8px; }
+    .option-btn {
+      background: var(--bg);
+      color: var(--ink);
+      border: 1.5px solid var(--border);
+      padding: 10px 14px;
+      text-align: left;
+      font-size: clamp(0.88rem, 2vw, 0.96rem);
+      line-height: 1.3;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+    .option-btn:hover {
+      background: #e4e4e7;
+      transform: translate(-1px, -1px);
+      box-shadow: 3px 3px 0px var(--border);
+    }
+    .option-btn.selected {
+      background: var(--ink);
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    /* Estils Endevina el Concepte */
+    .word-input-area { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .word-input {
+      background: var(--bg);
+      border: 2.5px solid var(--border);
+      color: var(--ink);
+      font-family: 'Special Elite', cursive;
+      font-size: clamp(1rem, 2.5vw, 1.25rem); /* Més petit */
+      line-height: 1.6; /* Evita que es tallin els accents per dalt */
+      padding: 12px 14px;
+      text-align: center;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      width: 100%;
+      max-width: 380px;
+    }
+    .word-input::placeholder {
+      font-family: 'Courier Prime', monospace;
+      font-size: 0.95rem;
+      letter-spacing: 1px;
+      color: var(--ink-soft);
+      opacity: 0.7;
+    }  
+    .word-input:focus { outline: none; background: #ffffff; box-shadow: 4px 4px 0px var(--border); }
+
+    /* Estils Puzzle Sintàctic */
+    .puzzle-zone {
+      min-height: 54px;
+      background: var(--bg);
+      border: 2px dashed var(--border);
+      padding: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .puzzle-pool {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 4px 0;
+    }
+    .block-chip {
+      background: #ffffff;
+      color: var(--ink);
+      padding: 6px 10px;
+      cursor: pointer;
+      border: 1.5px solid var(--border);
+      box-shadow: 2px 2px 0px var(--border);
+      font-size: clamp(0.82rem, 1.9vw, 0.9rem);
+      user-select: none;
+    }
+    .block-chip:hover { background: #e4e4e7; }
+    .puzzle-zone .block-chip {
+      background: var(--ink);
+      color: #ffffff;
+      font-weight: 700;
+      box-shadow: none;
+    }
+
+    /* Estils Drag & Drop */
+    .dnd-text {
+      font-size: clamp(0.92rem, 2vw, 1.05rem);
+      line-height: 1.9;
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .drop-slot {
+      display: inline-block;
+      min-width: 100px;
+      height: 28px;
+      vertical-align: middle;
+      background: #ffffff;
+      border: 1.5px dashed var(--border);
+      margin: 0 4px;
+      padding: 0 8px;
+      text-align: center;
+      line-height: 25px;
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .drop-slot.filled {
+      border-style: solid;
+      background: var(--ink);
+      color: #ffffff;
+    }
+
+    /* Botons d'acció inferiors sempre visibles */
+    .controls {
+      flex-shrink: 0;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 2px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .controls-left { display: flex; gap: 6px; }
+
+    .btn {
+      padding: 9px 12px;
+      border: 2px solid var(--border);
+      box-shadow: 3px 3px 0px var(--border);
+      font-weight: 700;
+      font-size: clamp(0.76rem, 1.8vw, 0.88rem);
+      cursor: pointer;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .btn:active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px var(--border);
+    }
+    .btn-hint { background: #fef9c3; color: var(--ink); }
+    .btn-hint:hover:not(:disabled) { background: #fef08a; }
+    .btn-hint:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+    
+    .btn-end { background: #ffffff; color: var(--danger); border-color: var(--danger); box-shadow: 3px 3px 0px var(--danger); }
+    .btn-end:hover { background: var(--danger); color: #ffffff; }
+
+    .btn-submit { background: var(--ink); color: #ffffff; padding: 9px 18px; }
+    .btn-submit:hover { background: #27272a; }
+
+    /* Toast de feedback ràpid */
+    .feedback-toast {
+      position: fixed;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-100px);
+      padding: 8px 16px;
+      border: 2px solid var(--border);
+      box-shadow: 4px 4px 0px var(--border);
+      font-weight: 700;
+      font-size: 0.85rem;
+      z-index: 200;
+      transition: transform 0.25s ease-out;
+      white-space: nowrap;
+    }
+    .feedback-toast.show { transform: translateX(-50%) translateY(0); }
+    .feedback-toast.ok { background: var(--success-bg); color: var(--ink); }
+    .feedback-toast.err { background: var(--danger-bg); color: var(--danger); }
+
+    /* Modals */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.85);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 15px;
+      z-index: 100;
+    }
+    .modal-card {
+      background: var(--card);
+      border: 3px solid var(--border);
+      box-shadow: 8px 8px 0px var(--border);
+      padding: 22px;
+      max-width: 480px;
+      width: 100%;
+      text-align: center;
+    }
+    .modal-card h3 {
+      font-family: 'Special Elite', cursive;
+      font-size: 1.45rem;
+      margin: 0 0 12px 0;
+      text-transform: uppercase;
+    }
+    .modal-actions { display: flex; justify-content: center; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+    .summary-list {
+      text-align: left;
+      background: var(--bg);
+      border: 2px solid var(--border);
+      padding: 12px 16px;
+      margin: 14px 0;
+      line-height: 1.75;
+      font-size: 0.9rem;
+    }
+    .productivity-highlight {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 2px dashed var(--border);
+      font-weight: 700;
+      font-size: 0.98rem;
+    }
+
+    /* Ajustos específics per a pantalles molt estretes (Mòbil) */
+    @media (max-width: 600px) {
+      .app-shell { padding: 8px; gap: 8px; }
+      header { padding: 6px 10px; }
+      .brand h1 { font-size: 1.05rem; }
+      .stat-badge { padding: 3px 6px; font-size: 0.72rem; }
+      .locks-wrapper { padding: 6px 8px; }
+      .lock { height: 22px; font-size: 0.78rem; }
+      .controls { flex-wrap: wrap; }
+      .btn-submit { width: 100%; text-align: center; }
+      .controls-left { width: 100%; justify-content: space-between; }
+      .controls-left .btn { flex: 1; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="feedback-toast" id="feedback-toast"></div>
+
+  <div class="app-shell">
+    <header>
+      <div class="brand">
+        <span style="font-size: 1.4rem;">🔑</span>
+        <h1>OBRE LA CAIXA</h1>
+      </div>
+      <div class="stats">
+        <div class="stat-badge timer">⏱️ <span id="ui-timer">00:00</span></div>
+        <div class="stat-badge">Caixa: <span id="ui-box-num">1</span></div>
+        <div class="stat-badge">Obertes: <span id="ui-boxes-opened">0</span></div>
+        <div class="stat-badge">Punts: <span id="ui-score">0</span></div>
+      </div>
+    </header>
+
+    <div class="locks-wrapper">
+      <div class="locks-header">
+        <span>🧰 Caixa forta</span>
+        <span>Panys oberts: <strong id="ui-locks-opened">0</strong> de 10</span>
+      </div>
+      <div class="locks-bar" id="locks-bar"></div>
+    </div>
+
+    <main id="game-container">
+      <div>
+        <div class="recovery-banner" id="recovery-banner">
+          Error anterior
+        </div>
+
+        <div class="question-meta">
+          <span class="type-tag" id="ui-type">CARREGANT...</span>
+          <span style="color: var(--ink-soft); font-size: 0.85rem; font-weight: 700;">Pany #<strong id="ui-step">1</strong></span>
+        </div>
+
+        <div class="hint-box" id="ui-hint-box"></div>
+      </div>
+
+      <div class="question-scroll-area" id="question-body"></div>
+
+      <div class="controls">
+        <div class="controls-left">
+          <button class="btn btn-hint" id="btn-hint" onclick="demanarPista()">💡 Pista (-25)</button>
+          <button class="btn btn-end" onclick="obrirModalSortida()">🛑 Finalitzar</button>
+        </div>
+        <button class="btn btn-submit" onclick="comprovarResposta()">Comprovar resposta</button>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal Confirmació Finalitzar Partida -->
+  <div class="modal-overlay" id="modal-confirm-exit">
+    <div class="modal-card">
+      <h3>⚠️ AVÍS DE SEGURETAT</h3>
+      <p style="font-size: 1rem; font-weight: 700;">Realment vols finalitzar la partida?</p>
+      <p style="font-size: 0.88rem; color: var(--ink-soft);">Perdràs el progrés de la caixa actual si encara no l'has oberta.</p>
+      <div class="modal-actions">
+        <button class="btn" style="background: #ffffff; color: var(--ink);" onclick="tancarModal('modal-confirm-exit')">Cancel·lar</button>
+        <button class="btn btn-end" style="background: var(--danger); color: white;" onclick="finalitzarPartidaDefinitivament()">Sí, finalitzar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Feedback Caixa Oberta -->
+  <div class="modal-overlay" id="modal-round-result">
+    <div class="modal-card">
+      <h3 id="round-title"></h3>
+      <p id="round-msg" style="color: var(--ink-soft); line-height: 1.45; font-size: 0.95rem;"></p>
+      <div class="modal-actions" id="round-actions"></div>
+    </div>
+  </div>
+
+<!-- Modal Resum Final de Partida -->
+  <div class="modal-overlay" id="modal-final-summary">
+    <div class="modal-card" id="capture-area">
+      <h3>🏆 EXPEDIENT TANCAT</h3>
+      <div class="summary-list" id="final-summary-content"></div>
+      <div class="modal-actions" data-html2canvas-ignore="true">
+        <button class="btn" style="background: #ffffff;" onclick="descarregarCaptura()">📸 Captura</button>
+        <button class="btn" id="btn-toggle-music" style="background: #ffffff;" onclick="alternarMusicaFinal()">🔊 Silenciar</button>
+        <button class="btn btn-submit" onclick="location.reload()">Tornar a jugar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Càrrega de l'arxiu extern amb les preguntes -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>  
+  <script src="preguntesobrelacaixa.js"></script>
+
+  <script>
+    // --- SINTETITZADOR D'ÀUDIO (Web Audio API) ---
+    let audioCtx = null;
+    let loopMusicaInterval = null;
+    let musicaSilenciada = false;
+    let musicaMasterGain = null;  
+
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function reproduirSoEncert() {
+      initAudio();
+      const ara = audioCtx.currentTime;
+      const notes = [523.25, 659.25, 783.99, 1046.50];
+
+      notes.forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, ara + i * 0.07);
+
+        gain.gain.setValueAtTime(0.001, ara + i * 0.07);
+        gain.gain.exponentialRampToValueAtTime(0.18, ara + i * 0.07 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, ara + i * 0.07 + 0.35);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(ara + i * 0.07);
+        osc.stop(ara + i * 0.07 + 0.36);
+      });
+    }
+
+    function reproduirSoOberturaCaixa() {
+      initAudio();
+      const ara = audioCtx.currentTime;
+
+      const clics = [0.0, 0.14, 0.28, 0.42];
+      clics.forEach((t, idx) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(idx === 3 ? 1150 : 750 + idx * 90, ara + t);
+        osc.frequency.exponentialRampToValueAtTime(160, ara + t + 0.06);
+
+        gain.gain.setValueAtTime(0.18, ara + t);
+        gain.gain.exponentialRampToValueAtTime(0.001, ara + t + 0.07);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(ara + t);
+        osc.stop(ara + t + 0.08);
+      });
+
+      const doorOsc = audioCtx.createOscillator();
+      const doorFilter = audioCtx.createBiquadFilter();
+      const doorGain = audioCtx.createGain();
+      doorOsc.type = 'sawtooth';
+      doorOsc.frequency.setValueAtTime(75, ara + 0.48);
+      doorOsc.frequency.linearRampToValueAtTime(145, ara + 0.85);
+      doorOsc.frequency.linearRampToValueAtTime(60, ara + 1.15);
+
+      doorFilter.type = 'bandpass';
+      doorFilter.frequency.setValueAtTime(320, ara + 0.48);
+      doorFilter.Q.value = 4;
+
+      doorGain.gain.setValueAtTime(0.001, ara + 0.48);
+      doorGain.gain.linearRampToValueAtTime(0.24, ara + 0.60);
+      doorGain.gain.exponentialRampToValueAtTime(0.001, ara + 1.18);
+
+      doorOsc.connect(doorFilter);
+      doorFilter.connect(doorGain);
+      doorGain.connect(audioCtx.destination);
+      doorOsc.start(ara + 0.48);
+      doorOsc.stop(ara + 1.20);
+
+      const fanfarria = [
+        { freq: 523.25, t: 1.20, dur: 0.14 },
+        { freq: 659.25, t: 1.36, dur: 0.14 },
+        { freq: 783.99, t: 1.52, dur: 0.14 },
+        { freq: 1046.50, t: 1.68, dur: 0.34 },
+        { freq: 783.99, t: 2.06, dur: 0.16 },
+        { freq: 1046.50, t: 2.25, dur: 0.70 }
+      ];
+
+      fanfarria.forEach(nota => {
+        [-4, 4].forEach(detune => {
+          const osc = audioCtx.createOscillator();
+          const filter = audioCtx.createBiquadFilter();
+          const gain = audioCtx.createGain();
+
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(nota.freq, ara + nota.t);
+          osc.detune.value = detune;
+
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(2200, ara + nota.t);
+
+          gain.gain.setValueAtTime(0.001, ara + nota.t);
+          gain.gain.linearRampToValueAtTime(0.11, ara + nota.t + 0.03);
+          gain.gain.setValueAtTime(0.10, ara + nota.t + nota.dur - 0.05);
+          gain.gain.exponentialRampToValueAtTime(0.001, ara + nota.t + nota.dur);
+
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(ara + nota.t);
+          osc.stop(ara + nota.t + nota.dur + 0.02);
+        });
+      });
+    }
+
+    function reproduirSoTrombo() {
+      initAudio();
+      const ara = audioCtx.currentTime;
+      
+      const seq = [
+        { freq: 293.66, start: 0.00, dur: 0.28, slide: false },
+        { freq: 277.18, start: 0.32, dur: 0.28, slide: false },
+        { freq: 261.63, start: 0.64, dur: 0.28, slide: false },
+        { freq: 246.94, start: 0.96, dur: 0.85, slide: true }
+      ];
+
+      seq.forEach(nota => {
+        const osc = audioCtx.createOscillator();
+        const filter = audioCtx.createBiquadFilter();
+        const gain = audioCtx.createGain();
+
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(nota.freq, ara + nota.start);
+
+        if (nota.slide) {
+          osc.frequency.linearRampToValueAtTime(nota.freq * 0.86, ara + nota.start + nota.dur);
+          
+          const lfo = audioCtx.createOscillator();
+          const lfoGain = audioCtx.createGain();
+          lfo.frequency.value = 6.5;
+          lfoGain.gain.value = 5;
+          lfo.connect(lfoGain);
+          lfoGain.connect(osc.frequency);
+          lfo.start(ara + nota.start);
+          lfo.stop(ara + nota.start + nota.dur);
+        }
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(320, ara + nota.start);
+        filter.frequency.exponentialRampToValueAtTime(950, ara + nota.start + 0.08);
+        filter.frequency.exponentialRampToValueAtTime(350, ara + nota.start + nota.dur);
+
+        gain.gain.setValueAtTime(0.001, ara + nota.start);
+        gain.gain.linearRampToValueAtTime(0.22, ara + nota.start + 0.05);
+        gain.gain.setValueAtTime(0.20, ara + nota.start + nota.dur - 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.001, ara + nota.start + nota.dur);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start(ara + nota.start);
+        osc.stop(ara + nota.start + nota.dur + 0.02);
+      });
+    }
+
+// --- MUSIQUETA FINAL EN LOOP ESTIL JAZZ DETECTIVESC ---
+    function tocarCompasJazzDetectivesc() {
+      if (musicaSilenciada) return;
+      initAudio();
+
+      // Creem o reactivem el canal de volum mestre de la música
+      if (!musicaMasterGain) {
+        musicaMasterGain = audioCtx.createGain();
+        musicaMasterGain.connect(audioCtx.destination);
+      }
+      musicaMasterGain.gain.setValueAtTime(1, audioCtx.currentTime);
+
+      const ara = audioCtx.currentTime;
+      const beat = 0.42;
+
+      // 1. WALKING BASS
+      const baix = [
+        { f: 82.41, t: 0.0, d: 0.9 },   { f: 98.00, t: 1.0, d: 0.9 },
+        { f: 110.00, t: 2.0, d: 0.9 },  { f: 116.54, t: 3.0, d: 0.9 },
+        { f: 123.47, t: 4.0, d: 0.9 },  { f: 110.00, t: 5.0, d: 0.9 },
+        { f: 98.00, t: 6.0, d: 0.9 },   { f: 92.50, t: 7.0, d: 0.9 },
+        { f: 110.00, t: 8.0, d: 0.9 },  { f: 130.81, t: 9.0, d: 0.9 },
+        { f: 146.83, t: 10.0, d: 0.9 }, { f: 123.47, t: 11.0, d: 0.9 },
+        { f: 130.81, t: 12.0, d: 0.9 }, { f: 123.47, t: 13.0, d: 0.9 },
+        { f: 98.00, t: 14.0, d: 0.9 },  { f: 92.50, t: 15.0, d: 0.9 }
+      ];
+
+      baix.forEach(n => {
+        const osc = audioCtx.createOscillator();
+        const filter = audioCtx.createBiquadFilter();
+        const gain = audioCtx.createGain();
+
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(n.f, ara + n.t * beat);
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(380, ara + n.t * beat);
+
+        gain.gain.setValueAtTime(0.001, ara + n.t * beat);
+        gain.gain.linearRampToValueAtTime(0.26, ara + n.t * beat + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.001, ara + (n.t + n.d) * beat);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(musicaMasterGain); // <-- Connectat al màster de música
+        osc.start(ara + n.t * beat);
+        osc.stop(ara + (n.t + n.d) * beat + 0.02);
+      });
+
+      // 2. MELODIA DE SAXO
+      const melodia = [
+        { f: 311.13, t: 0.66, d: 0.30 }, { f: 329.63, t: 1.00, d: 1.40 },
+        { f: 369.99, t: 2.66, d: 0.30 }, { f: 392.00, t: 3.00, d: 1.50 },
+        { f: 466.16, t: 5.00, d: 0.35 }, { f: 440.00, t: 5.38, d: 0.35 },
+        { f: 392.00, t: 5.75, d: 0.35 }, { f: 329.63, t: 6.20, d: 1.50 },
+        { f: 493.88, t: 8.66, d: 0.30 }, { f: 587.33, t: 9.00, d: 1.30 },
+        { f: 622.25, t: 10.66, d: 0.30 },{ f: 659.25, t: 11.00, d: 1.80 },
+        { f: 587.33, t: 13.50, d: 0.40 },{ f: 493.88, t: 14.00, d: 0.50 },
+        { f: 466.16, t: 14.66, d: 0.30 },{ f: 440.00, t: 15.00, d: 0.85 }
+      ];
+
+      melodia.forEach(n => {
+        const osc = audioCtx.createOscillator();
+        const filter = audioCtx.createBiquadFilter();
+        const gain = audioCtx.createGain();
+
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(n.f, ara + n.t * beat);
+
+        if (n.d >= 1.2) {
+          const lfo = audioCtx.createOscillator();
+          const lfoGain = audioCtx.createGain();
+          lfo.frequency.value = 5.2;
+          lfoGain.gain.value = 3.5;
+          lfo.connect(lfoGain);
+          lfoGain.connect(osc.frequency);
+          lfo.start(ara + n.t * beat + 0.25);
+          lfo.stop(ara + (n.t + n.d) * beat);
+        }
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(600, ara + n.t * beat);
+        filter.frequency.exponentialRampToValueAtTime(1400, ara + n.t * beat + 0.12);
+        filter.frequency.exponentialRampToValueAtTime(750, ara + (n.t + n.d) * beat);
+
+        gain.gain.setValueAtTime(0.001, ara + n.t * beat);
+        gain.gain.linearRampToValueAtTime(0.09, ara + n.t * beat + 0.06);
+        gain.gain.setValueAtTime(0.08, ara + (n.t + n.d) * beat - 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.001, ara + (n.t + n.d) * beat);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(musicaMasterGain); // <-- Connectat al màster de música
+        osc.start(ara + n.t * beat);
+        osc.stop(ara + (n.t + n.d) * beat + 0.02);
+      });
+
+      // 3. PLAT RIDE DE JAZZ
+      const hitsPlat = [0, 1, 1.66, 2, 3, 3.66, 4, 5, 5.66, 6, 7, 7.66, 8, 9, 9.66, 10, 11, 11.66, 12, 13, 13.66, 14, 15, 15.66];
+      hitsPlat.forEach(t => {
+        const bufferSize = audioCtx.sampleRate * 0.12;
+        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = Math.random() * 2 - 1;
+        }
+
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'highpass';
+        filter.frequency.value = 6500;
+
+        const gain = audioCtx.createGain();
+        gain.gain.setValueAtTime(0.025, ara + t * beat);
+        gain.gain.exponentialRampToValueAtTime(0.001, ara + t * beat + 0.11);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(musicaMasterGain); // <-- Connectat al màster de música
+        noise.start(ara + t * beat);
+      });
+    }
+
+    function iniciarLoopVictoriaJazz() {
+      clearInterval(loopMusicaInterval);
+      tocarCompasJazzDetectivesc();
+      const duradaLoopMs = 16 * 0.42 * 1000;
+      loopMusicaInterval = setInterval(tocarCompasJazzDetectivesc, duradaLoopMs);
+    }
+
+    function alternarMusicaFinal() {
+      musicaSilenciada = !musicaSilenciada;
+      const btn = document.getElementById('btn-toggle-music');
+      btn.textContent = musicaSilenciada ? '🔇 Activar' : '🔊 Silenciar';
+
+      if (musicaSilenciada) {
+        // Talla el volum a l'instant i atura el bucle
+        clearInterval(loopMusicaInterval);
+        if (musicaMasterGain && audioCtx) {
+          musicaMasterGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.02);
+        }
+      } else {
+        // Torna a arrencar el loop
+        iniciarLoopVictoriaJazz();
+      }
+    }
+
+    // --- ESTAT I LÒGICA DEL JOC ---
+    let estat = {
+      partidaActiva: true,
+      segonsTranscorreguts: 0,
+      intervalTimer: null,
+      caixaActual: 1,
+      caixesObertes: 0,
+      preguntesEncertadesTotals: 0,
+      intentsFallits: 0,
+      pistesUsades: 0,
+      punts: 0,
+      rondaPreguntes: [],
+      estatsPanys: [],
+      cuaIndices: [],
+      posicioCua: 0,
+      enRecuperacio: false,
+      pistaActivadaEnPreguntaActual: false,
+      seleccioTest: null,
+      puzzleSeleccionats: [],
+      puzzleDisponibles: [],
+      dndSlots: [],
+      dndPool: []
+    };
+
+    function formatarTemps(segonsTotals) {
+      const min = Math.floor(segonsTotals / 60);
+      const seg = segonsTotals % 60;
+      return `${String(min).padStart(2, '0')}:${String(seg).padStart(2, '0')}`;
+    }
+
+    function iniciarTemporitzador() {
+      estat.intervalTimer = setInterval(() => {
+        if (!estat.partidaActiva) return;
+        estat.segonsTranscorreguts++;
+        document.getElementById('ui-timer').textContent = formatarTemps(estat.segonsTranscorreguts);
+      }, 1000);
+    }
+
+    window.addEventListener('beforeunload', function (e) {
+      if (estat.partidaActiva) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    });
+
+    window.onload = function() {
+      if (!window.BANC_PREGUNTES || window.BANC_PREGUNTES.length < 10) {
+        alert("Error: No s'ha trobat l'arxiu de preguntes.");
+        return;
+      }
+      iniciarTemporitzador();
+      iniciarNovaCaixa();
+    };
+
+    function barrejar(array) {
+      let copia = [...array];
+      for (let i = copia.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copia[i], copia[j]] = [copia[j], copia[i]];
+      }
+      return copia;
+    }
+
+    function iniciarNovaCaixa() {
+      estat.rondaPreguntes = barrejar(window.BANC_PREGUNTES).slice(0, 10);
+      estat.estatsPanys = new Array(10).fill('pending');
+      estat.cuaIndices = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+      estat.posicioCua = 0;
+      estat.enRecuperacio = false;
+
+      document.getElementById('recovery-banner').style.display = 'none';
+      actualitzarCapcalera();
+      renderitzarPregunta();
+    }
+
+    function obtenirIndexPreguntaActual() {
+      return estat.cuaIndices[estat.posicioCua];
+    }
+
+    function actualitzarCapcalera() {
+      const idxActual = obtenirIndexPreguntaActual();
+      const panysObertsAra = estat.estatsPanys.filter(st => st === 'unlocked').length;
+
+      document.getElementById('ui-box-num').textContent = estat.caixaActual;
+      document.getElementById('ui-boxes-opened').textContent = estat.caixesObertes;
+      document.getElementById('ui-score').textContent = estat.punts;
+      document.getElementById('ui-step').textContent = idxActual + 1;
+      document.getElementById('ui-locks-opened').textContent = panysObertsAra;
+
+      const locksBar = document.getElementById('locks-bar');
+      locksBar.innerHTML = '';
+      for (let i = 0; i < 10; i++) {
+        const div = document.createElement('div');
+        div.className = 'lock';
+        const estatPany = estat.estatsPanys[i];
+
+        if (estatPany === 'unlocked') {
+          div.classList.add('unlocked');
+          div.textContent = '🔓';
+        } else if (estatPany === 'failed') {
+          div.classList.add('failed');
+          div.textContent = '🔒';
+        } else {
+          div.textContent = '🔒';
+        }
+
+        if (i === idxActual) div.classList.add('active');
+        locksBar.appendChild(div);
+      }
+    }
+
+    function mostrarToast(missatge, esCorrecte) {
+      const toast = document.getElementById('feedback-toast');
+      toast.textContent = missatge;
+      toast.className = 'feedback-toast show ' + (esCorrecte ? 'ok' : 'err');
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 1700);
+    }
+
+    function renderitzarPregunta() {
+      const idxActual = obtenirIndexPreguntaActual();
+      const q = estat.rondaPreguntes[idxActual];
+      estat.pistaActivadaEnPreguntaActual = false;
+      
+      const hintBox = document.getElementById('ui-hint-box');
+      hintBox.style.display = 'none';
+      hintBox.textContent = '';
+      document.getElementById('btn-hint').disabled = false;
+
+      const body = document.getElementById('question-body');
+      body.scrollTop = 0;
+      body.innerHTML = '';
+
+      if (q.tipus === 'test') {
+        document.getElementById('ui-type').textContent = 'Tipus Test';
+        estat.seleccioTest = null;
+        
+        let opcionsMapejades = q.opcions.map((text, idx) => ({ text, esCorrecta: idx === q.resposta_correcta }));
+        opcionsMapejades = barrejar(opcionsMapejades);
+
+        let html = `<h2 class="prompt">${q.pregunta}</h2><div class="options-grid">`;
+        opcionsMapejades.forEach((op) => {
+          html += `<button class="option-btn" onclick="seleccionarTest(this, ${op.esCorrecta})">${op.text}</button>`;
+        });
+        html += `</div>`;
+        body.innerHTML = html;
+
+      } else if (q.tipus === 'endevina_concepte') {
+        document.getElementById('ui-type').textContent = 'Endevina el Concepte (1 paraula)';
+        const pistaLongitudHtml = estat.enRecuperacio 
+          ? `<span style="color: var(--ink-soft); font-size: 0.85rem; font-weight: 700;">Pista de longitud: ${q.resposta_correcta.length} lletres</span>` 
+          : '';
+
+        body.innerHTML = `
+          <h2 class="prompt">${q.pista}</h2>
+          <div class="word-input-area">
+            <input type="text" id="input-concepte" class="word-input" placeholder="ESCRIU AQUÍ..." autocomplete="off" onkeydown="if(event.key==='Enter') comprovarResposta()">
+            ${pistaLongitudHtml}
+          </div>
+        `;
+        setTimeout(() => document.getElementById('input-concepte').focus(), 100);
+
+      } else if (q.tipus === 'puzzle_sintactic') {
+        document.getElementById('ui-type').textContent = 'Ordena la Definició';
+        estat.puzzleSeleccionats = [];
+        estat.puzzleDisponibles = barrejar(q.blocs_ordenats);
+        body.innerHTML = `<h2 class="prompt">${q.instruccio}</h2><div id="puzzle-container"></div>`;
+        renderitzarPuzzle();
+
+      } else if (q.tipus === 'drag_and_drop') {
+        document.getElementById('ui-type').textContent = 'Drag & Drop (Omple els buits)';
+        estat.dndSlots = new Array(q.respostes_ordre.length).fill(null);
+        estat.dndPool = barrejar([...q.respostes_ordre, ...q.distractors]);
+        body.innerHTML = `<h2 class="prompt">${q.instruccio}</h2><div id="dnd-container"></div>`;
+        renderitzarDnD();
+      }
+    }
+
+    function seleccionarTest(btn, esCorrecta) {
+      document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      estat.seleccioTest = esCorrecta;
+    }
+
+    function renderitzarPuzzle() {
+      const container = document.getElementById('puzzle-container');
+      let html = `<div style="font-size:0.8rem; color:var(--ink-soft); font-weight:700; margin-bottom:4px;">La teva frase (clica per treure):</div>`;
+      html += `<div class="puzzle-zone">`;
+      estat.puzzleSeleccionats.forEach((bloc, idx) => {
+        html += `<div class="block-chip" onclick="treureBlocPuzzle(${idx})">${bloc}</div>`;
+      });
+      html += `</div><div style="font-size:0.8rem; color:var(--ink-soft); font-weight:700; margin-bottom:4px;">Blocs disponibles (clica per afegir):</div><div class="puzzle-pool">`;
+      estat.puzzleDisponibles.forEach((bloc, idx) => {
+        html += `<div class="block-chip" onclick="afegirBlocPuzzle(${idx})">${bloc}</div>`;
+      });
+      html += `</div>`;
+      container.innerHTML = html;
+    }
+
+    function afegirBlocPuzzle(idx) {
+      const bloc = estat.puzzleDisponibles.splice(idx, 1)[0];
+      estat.puzzleSeleccionats.push(bloc);
+      renderitzarPuzzle();
+    }
+
+    function treureBlocPuzzle(idx) {
+      const bloc = estat.puzzleSeleccionats.splice(idx, 1)[0];
+      estat.puzzleDisponibles.push(bloc);
+      renderitzarPuzzle();
+    }
+
+    function renderitzarDnD() {
+      const q = estat.rondaPreguntes[obtenirIndexPreguntaActual()];
+      const container = document.getElementById('dnd-container');
+      
+      let textHtml = `<div class="dnd-text">`;
+      q.text_segments.forEach((seg, idx) => {
+        textHtml += seg;
+        if (idx < estat.dndSlots.length) {
+          const val = estat.dndSlots[idx];
+          textHtml += `<span class="drop-slot ${val ? 'filled' : ''}" 
+            ondragover="event.preventDefault()" 
+            ondrop="dropEnSlot(event, ${idx})"
+            onclick="buidarSlot(${idx})">${val || '_______'}</span>`;
+        }
+      });
+      textHtml += `</div>`;
+
+      let poolHtml = `<div style="font-size:0.8rem; color:var(--ink-soft); font-weight:700; margin-bottom:6px;">Arrossega o clica les fitxes:</div><div class="puzzle-pool">`;
+      estat.dndPool.forEach((paraula) => {
+        poolHtml += `<div class="block-chip" draggable="true" 
+          ondragstart="dragInici(event, '${paraula}')"
+          onclick="clicarFitxaDnD('${paraula}')">${paraula}</div>`;
+      });
+      poolHtml += `</div>`;
+
+      container.innerHTML = textHtml + poolHtml;
+    }
+
+    function dragInici(ev, paraula) {
+      ev.dataTransfer.setData("text/plain", paraula);
+    }
+
+    function dropEnSlot(ev, slotIdx) {
+      ev.preventDefault();
+      const paraula = ev.dataTransfer.getData("text/plain");
+      assignarParaulaASlot(paraula, slotIdx);
+    }
+
+    function clicarFitxaDnD(paraula) {
+      const primerBuit = estat.dndSlots.indexOf(null);
+      if (primerBuit !== -1) {
+        assignarParaulaASlot(paraula, primerBuit);
+      }
+    }
+
+    function assignarParaulaASlot(paraula, slotIdx) {
+      if (estat.dndSlots[slotIdx] !== null) {
+        estat.dndPool.push(estat.dndSlots[slotIdx]);
+      }
+      const poolIdx = estat.dndPool.indexOf(paraula);
+      if (poolIdx !== -1) {
+        estat.dndPool.splice(poolIdx, 1);
+        estat.dndSlots[slotIdx] = paraula;
+        renderitzarDnD();
+      }
+    }
+
+    function buidarSlot(slotIdx) {
+      if (estat.dndSlots[slotIdx] !== null) {
+        estat.dndPool.push(estat.dndSlots[slotIdx]);
+        estat.dndSlots[slotIdx] = null;
+        renderitzarDnD();
+      }
+    }
+
+    function comprovarResposta() {
+      const idxActual = obtenirIndexPreguntaActual();
+      const q = estat.rondaPreguntes[idxActual];
+      let encertat = false;
+
+      if (q.tipus === 'test') {
+        if (estat.seleccioTest === null) {
+          alert("Selecciona una opció abans de comprovar.");
+          return;
+        }
+        encertat = (estat.seleccioTest === true);
+
+      } else if (q.tipus === 'endevina_concepte') {
+        const val = document.getElementById('input-concepte').value.trim().toUpperCase();
+        if (!val) {
+          alert("Escriu un concepte abans de comprovar.");
+          return;
+        }
+        const normalitzar = str => str.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        const acceptadesNorm = q.acceptades.map(normalitzar);
+        encertat = acceptadesNorm.includes(normalitzar(val));
+
+      } else if (q.tipus === 'puzzle_sintactic') {
+        if (estat.puzzleDisponibles.length > 0) {
+          alert("Has de col·locar tots els blocs per formar la frase.");
+          return;
+        }
+        encertat = JSON.stringify(estat.puzzleSeleccionats) === JSON.stringify(q.blocs_ordenats);
+
+      } else if (q.tipus === 'drag_and_drop') {
+        if (estat.dndSlots.includes(null)) {
+          alert("Omple tots els buits abans de comprovar.");
+          return;
+        }
+        encertat = JSON.stringify(estat.dndSlots) === JSON.stringify(q.respostes_ordre);
+      }
+
+      const eraUltimaPreguntaDeLaCaixa = (
+        encertat &&
+        estat.posicioCua === estat.cuaIndices.length - 1 &&
+        estat.estatsPanys.filter((st, i) => i !== idxActual && st === 'failed').length === 0
+      );
+
+      if (encertat) {
+        if (eraUltimaPreguntaDeLaCaixa) {
+          reproduirSoOberturaCaixa();
+        } else {
+          reproduirSoEncert();
+        }
+        estat.estatsPanys[idxActual] = 'unlocked';
+        estat.preguntesEncertadesTotals++;
+        estat.punts += estat.enRecuperacio ? 50 : 100;
+        mostrarToast(estat.enRecuperacio ? "🔓 Pany obert! (+50 pts)" : "🔓 Pany obert! (+100 pts)", true);
+      } else {
+        reproduirSoTrombo();
+        estat.estatsPanys[idxActual] = 'failed';
+        estat.intentsFallits++;
+        mostrarToast("🔒 Pany bloquejat!", false);
+      }
+
+      avancarSeguentPregunta();
+    }
+
+    function avancarSeguentPregunta() {
+      estat.posicioCua++;
+
+      if (estat.posicioCua < estat.cuaIndices.length) {
+        actualitzarCapcalera();
+        renderitzarPregunta();
+        return;
+      }
+
+      const pendentsRecuperar = [];
+      estat.estatsPanys.forEach((st, idx) => {
+        if (st === 'failed') pendentsRecuperar.push(idx);
+      });
+
+      if (pendentsRecuperar.length === 0) {
+        estat.caixesObertes++;
+        estat.caixaActual++;
+        estat.punts += 250;
+        actualitzarCapcalera();
+        mostrarModalRonda(
+          "🔓 CAIXA OBERTA!",
+          `Enhorabona! Has obert els 10 panys i has guanyat un bonus de +250 punts.`,
+          `<button class="btn btn-submit" onclick="tancarModal('modal-round-result'); iniciarNovaCaixa();">Obrir següent caixa ➡️</button>`
+        );
+      } else {
+        estat.cuaIndices = pendentsRecuperar;
+        estat.posicioCua = 0;
+        estat.enRecuperacio = true;
+        document.getElementById('recovery-banner').style.display = 'block';
+        actualitzarCapcalera();
+        renderitzarPregunta();
+      }
+    }
+
+    function demanarPista() {
+      if (estat.pistaActivadaEnPreguntaActual) return;
+      
+      const q = estat.rondaPreguntes[obtenirIndexPreguntaActual()];
+      estat.pistaActivadaEnPreguntaActual = true;
+      estat.pistesUsades++;
+      estat.punts = Math.max(0, estat.punts - 25);
+      actualitzarCapcalera();
+
+      const hintBox = document.getElementById('ui-hint-box');
+      hintBox.innerHTML = `<strong>📍 Ubicació:</strong> ${q.tema}`;
+      hintBox.style.display = 'block';
+      document.getElementById('btn-hint').disabled = true;
+    }
+
+    function mostrarModalRonda(titol, missatge, botonsHtml) {
+      document.getElementById('round-title').textContent = titol;
+      document.getElementById('round-msg').textContent = missatge;
+      document.getElementById('round-actions').innerHTML = botonsHtml;
+      document.getElementById('modal-round-result').style.display = 'flex';
+    }
+
+    function obrirModalSortida() {
+      document.getElementById('modal-confirm-exit').style.display = 'flex';
+    }
+
+    function tancarModal(id) {
+      document.getElementById(id).style.display = 'none';
+    }
+
+    function finalitzarPartidaDefinitivament() {
+      estat.partidaActiva = false;
+      clearInterval(estat.intervalTimer);
+      tancarModal('modal-confirm-exit');
+
+      const minutsDecimals = Math.max(estat.segonsTranscorreguts, 1) / 60;
+      const productivitat = (estat.preguntesEncertadesTotals / minutsDecimals).toFixed(2);
+
+      const resumHtml = `
+        <div>🔑 <strong>Caixes obertes:</strong> ${estat.caixesObertes}</div>
+        <div>⏱️ <strong>Temps total:</strong> ${formatarTemps(estat.segonsTranscorreguts)}</div>
+        <div>🔓 <strong>Panys oberts totals:</strong> ${estat.preguntesEncertadesTotals}</div>
+        <div>⭐ <strong>Puntuació total:</strong> ${estat.punts} punts</div>
+        <div>💡 <strong>Pistes utilitzades:</strong> ${estat.pistesUsades} (-${estat.pistesUsades * 25} pts)</div>
+        <div>🔒 <strong>Errors comesos:</strong> ${estat.intentsFallits}</div>
+        <div class="productivity-highlight">⚡ <strong>Productivitat:</strong> ${productivitat} encerts / minut</div>
+      `;
+      document.getElementById('final-summary-content').innerHTML = resumHtml;
+      document.getElementById('modal-final-summary').style.display = 'flex';
+
+      iniciarLoopVictoriaJazz();
+    }
+
+    function descarregarCaptura() {
+      const element = document.getElementById('capture-area');
+      
+      html2canvas(element, {
+        backgroundColor: '#ffffff',
+        scale: 2 // Doble resolució perquè el text es vegi molt nítid al mòbil
+      }).then(canvas => {
+        const enllac = document.createElement('a');
+        const dataAvui = new Date().toISOString().slice(0, 10);
+        enllac.download = `ObreLaCaixa_Resultats_${dataAvui}.png`;
+        enllac.href = canvas.toDataURL('image/png');
+        enllac.click();
+      });
+    }  
+  </script>
+</body>
+</html>
