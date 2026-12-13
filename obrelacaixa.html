@@ -143,14 +143,15 @@
       justify-content: space-between;
     }
 
-    .question-scroll-area {
+.question-scroll-area {
       flex: 1;
       min-height: 0;
-      overflow-y: auto; /* Només fa scroll intern si un enunciat és gegant en un mòbil molt petit */
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch; /* Scroll suau al mòbil */
       padding-right: 4px;
       display: flex;
       flex-direction: column;
-      justify-content: center;
+      justify-content: flex-start; /* Sempre comença per dalt perquè es vegi el títol */
     }
 
     .recovery-banner {
